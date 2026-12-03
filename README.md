@@ -99,6 +99,32 @@ autenticado responde `503 service_unavailable`.
 
 Token de desarrollo (sólo `development`): `albra-dev-token`.
 
+### Bridge de dispatch (fase 2 — `src/albra_specialization/crm/`)
+
+El gemelo ya incluye SU primera especialización: el puente de dispatch con el
+pipeline fail-closed completo (503 -> bearer -> HMAC-SHA256(rawBody+ts) ±300s ->
+422 contrato -> 403 tenant -> 429 rate por org -> RBAC `crm:dispatch` ->
+firewall/HITL -> idempotencia -> memoria T9 -> ACK + ejecución async). El
+agente NUNCA responde por la respuesta HTTP: entrega por la API del bot
+(`dispatchId` + `dropIfSuperseded`; `409 dispatch_superado` / `409 ai_paused`
+son no-ops limpios). Ver [docs/CRM_BRIDGE_PLAN.md](docs/CRM_BRIDGE_PLAN.md).
+
+```bash
+npm run dev:crm        # runtime completo (seed API + POST /crm/dispatch) en :3005
+npm run ecosistema     # boot local con secretos dev persistentes en .logs-ecosistema/
+npm run ecosistema:stop
+
+# Variables del puente:
+#   ALBRA_CRM_HMAC_SECRET              (sin él: 503 fail-closed)
+#   ALBRA_CRM_BOT_API_URL / ALBRA_CRM_BOT_API_KEY
+#   ALBRA_CRM_DISPATCH_RATE_PER_MINUTE (default 240)
+#   AGENT_RUNTIME_PORT                 (default 3005)
+```
+
+En development el principal `crm-gateway` (rol revisor) recibe el grant
+EXPLÍCITO `crm:dispatch` + `execution:read:any` + HITL — sin grant,
+`403 unauthorized_scope` (default-deny).
+
 ### CLI
 
 ```bash
@@ -165,7 +191,7 @@ o hardcodear proveedores externos como dependencia obligatoria.
 ## 🧪 Testing
 
 ```bash
-npm test              # 171 tests: unit + integration + golden + genetic
+npm test              # 197 tests: unit + integration + golden + genetic
 npm run typecheck     # tsc --noEmit
 npm run build         # emite dist/ (tsc + rewriteRelativeImportExtensions)
 ```
@@ -189,12 +215,12 @@ MIT — ver [LICENSE](LICENSE).
 |---|---|
 | Versión semilla | `ALBRA_SEED_NODE_V1.0` |
 | Entradas de ADN | **79** (`src/albra_seed/parity/dna.ts`) |
-| Tests | **171** (18 archivos: unit/integration/golden/genetic) |
+| Tests | **197** (20 archivos: unit/integration/golden/genetic) |
 | Clean-room | **PASS (7/7 required)** |
 | Paridad genética | **PASS** (`is_pure_seed=true`, 79/79 ADN) |
 | Contaminación | **PASS** (`is_clean=true`, 88 archivos) |
 | Birth contract | **PASS** (CORE_ONLY, sin credenciales) |
-| Fase | **1 — Núcleo operativo vivo** |
+| Fase | **2.1 — bridge CRM de dispatch entregado** |
 | Estado final | **`CODE_GATES_PASS — PRODUCTION_NOT_VERIFIED`** |
 
 > Registro de certificación: [docs/CERTIFICATION.md](docs/CERTIFICATION.md).

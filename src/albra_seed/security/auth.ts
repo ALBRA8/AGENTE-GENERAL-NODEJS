@@ -42,6 +42,9 @@ export class DevTokenAuthenticator implements Authenticator {
       subject: principal?.subject ?? "dev-user",
       roles: principal?.roles ?? ["admin"],
       org_id: principal?.org_id ?? null,
+      // Grants directos del principal (p. ej. permisos propios de una
+      // especialización, sin tocar ROLES de la semilla).
+      permissions: principal?.permissions,
       token_kind: "dev",
     };
   }

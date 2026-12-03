@@ -1,9 +1,12 @@
 /**
  * Esquemas de contratos compartidos de la semilla (fase 1).
  *
- * El puente de dispatch de la especialización (fase 2) añadirá
- * CONVERSATION_TURN_RECEIVED / DISPATCH_ACK / EXECUTION_RESULT congelados
- * aquí, igual que el paquete de contratos del sistema de destino.
+ * Los contratos de dispatch congelados (CONVERSATION_TURN_RECEIVED /
+ * DISPATCH_ACK / EXECUTION_RESULT) NO viven aquí: pertenecen a la capa de
+ * especialización (contracts.ts del puente de dispatch), espejo del paquete
+ * de contratos del sistema de destino. La semilla sólo ofrece el mecanismo
+ * (Contract + ContractRegistry); el hook `register_routes` de la API es la
+ * frontera de instalación.
  */
 
 import { z } from "zod";

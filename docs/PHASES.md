@@ -28,42 +28,68 @@ La semilla nace (`npm run birth` PASS en CORE_ONLY):
 - Verificación: **parity 79/79 ADN**, **contamination clean**, **clean-room 7/7**,
   **171 tests Vitest**
 
-## 🔜 Fase 2 — Motor de ejecución + Bridge CRM (el sketch del dispatch)
+## 🚧 Fase 2 — Motor de ejecución + Bridge CRM (el sketch del dispatch)
 
-### 2.1 Bridge CRM (`src/albra_specialization/crm/`) — el pipeline del sketch
+### 2.1 Bridge CRM (`src/albra_specialization/crm/`) — ✅ IMPLEMENTADO
 
 Espejo Node de `albra_specialization/crm/bridge.py`. Pipeline COMPLETO sobre
-la semilla:
+la semilla, en `POST /crm/dispatch` (raíz, igual que el original):
 
 ```
 POST /crm/dispatch
-  1. 503 fail-closed si faltan secretos (ALBRA_CRM_HMAC_SECRET)
-  2. 401 Bearer
-  3. 401 HMAC timing-safe (raw body capturado ANTES de parsear +
-     X-Timestamp ±300s)  →  api/http_utils.read_raw_body ya está listo
-  4. 422 validación Zod del contrato CONVERSATION_TURN_RECEIVED
-  5. 403 tenant_mismatch (X-Org-Id == organization.id; agentId empieza org:<id>)
-  6. 429 rate_limited por organización (RateLimiter ya existe)
-  7. 403 unauthorized_scope (RBAC crm:dispatch — default deny)
-  8. ActionFirewall verdict (403 firewall_denied / 202 approval_required)
-  9. Idempotencia (org_id, conversation_id, event_id) — IdempotencyManager ya existe
- 10. Escritura de memoria org-scoped con org_id como primera clave — ya existe
- 11. ACK 200 {accepted, event_id, approvalRequired:false} + ejecución async del turno
+  1.  503 fail-closed si falta ALBRA_CRM_HMAC_SECRET (o perímetro/memoria;
+      en production también sin API del bot — el agente NUNCA responde por HTTP)
+  2.  401 Bearer
+  3.  401 HMAC timing-safe (raw body capturado ANTES de parsear +
+      X-Timestamp ±300s, HMAC_TIMESTAMP_TOLERANCE_SECONDS congelada)
+  4.  422 validation_failed — contrato congelado ConversationTurnReceivedSchema
+      + errores saneados (máx. 25, sin eco de valores)
+  5.  403 tenant_mismatch (X-Org-Id == organization.id; agentId D-014 org:<id>,
+      sufijo `#[rol]` del wire CRM normalizado; sin formato -> 422)
+  6.  429 rate_limited por organización (+ header Retry-After)
+  6b. HITL en vuelo por event_id (202 estable / aprobada continúa / rechazada
+      -> no-op limpio dropped)
+  6c. Replay del ledger (clave canónica de la semilla org, conversation,
+      event_id) — ACK registrado SIN re-ejecutar efectos
+  7.  403 unauthorized_scope (RBAC crm:dispatch — default-deny) + firewall
+      (403 firewall_denied / no_matching_rule / 202 approval_required)
+  9.  Memoria org-scoped (T9) ANTES del ACK (domain crm, agent_id org:<id>)
+ 10.  ACK 200 {accepted, event_id, approvalRequired:false, execution_id}
+      + ejecución ASÍNCRONA vía TurnExecutor
 ```
 
-Contratos congelados a añadir en `contracts/schemas.ts`:
-`CONVERSATION_TURN_RECEIVED`, `DISPATCH_ACK`, `EXECUTION_RESULT`,
-`CONTEXT_HEADER_NAMES`, `API_ERROR_ENVELOPE`.
+Componentes implementados:
 
-Endpoints companion: `GET /api/v1/approvals/pending`,
-`POST /api/v1/approvals/:id/decision` (ya existen en fase 1),
-`GET /api/v1/execution/:id` (ya existe).
+- `crm/contracts.ts` — contratos CONGELADOS `ConversationTurnReceivedSchema`
+  (espejo campo por campo del dispatch.ts del CRM), `DispatchAckSchema`,
+  `ExecutionResultSchema`, catálogo de errores + códigos 409 no-op
+  (`dispatch_superado`, `ai_paused`), `CrmDispatchError`, saneador de issues.
+- `crm/bridge.ts` — HMAC raw-body timing-safe, tenant D-014, ledger acotado
+  FIFO (8192) con `idempotency_key` de la semilla, rate limiter por org,
+  RBAC default-deny, firewall, HITL roundtrip con el ApprovalEngine,
+  `install_crm_dispatch` / `register_crm_dispatch_route`.
+- `crm/turn_executor.ts` — ejecuta el turno (loop de 10 fases vía
+  ExecutionRunner, identidad D-014 `org:<org_id>`) y entrega por la API del
+  bot: `POST {ALBRA_CRM_BOT_API_URL}/api/bot/messages` con
+  `Authorization: Bearer`, `X-Org-Id`, `dispatchId=event_id`,
+  `dropIfSuperseded:true`; 409 del contrato = no-op limpio; 5xx/red =
+  reintento corto; outcome honesto en memoria + auditoría.
+- `crm/serve.ts` + `crm/serve_main.ts` — runtime completo en UN puerto
+  (`AGENT_RUNTIME_PORT`, default 3005): seed API + dispatch. En development
+  el principal `crm-gateway` (rol revisor) recibe el grant EXPLÍCITO
+  `crm:dispatch` (+ `execution:read:any`, HITL); sin grant -> 403.
+- `scripts/arrancar-ecosistema.mjs` — boot local multiplataforma: secretos
+  dev persistentes en `.logs-ecosistema/`, poll de health, variables
+  `BRAIN_DISPATCH_URL` / `BRAIN_HEALTH_URL` para el CRM, `--stop`.
 
-Regla del bridge: el agente NUNCA responde por la respuesta HTTP; responde por
-la API del bot del destino. `409 dispatch_superado` y `409 ai_paused` se tratan
-como no-ops limpios.
+Instalación sin tocar la semilla: hook genérico `register_routes` de
+`create_api_server` (equivale al `extra_extensions` del original Python).
 
-### 2.2 Motor de ejecución durable
+Verificación fase 2: 26 tests nuevos (22 pipeline + 4 cross-repo con el
+proceso real y secreto compartido); clean-room 7/7; parity 79/79;
+contamination clean. Ver [CRM_BRIDGE_PLAN.md](CRM_BRIDGE_PLAN.md).
+
+### 2.2 Motor de ejecución durable (PENDING)
 
 - **Dispatch ledger SQLite**: `prepare_dispatch` / `claim_dispatch` /
   complete / uncertain-outcome (atomicidad entre procesos del mismo host).

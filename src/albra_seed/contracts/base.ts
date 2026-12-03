@@ -6,7 +6,7 @@
  * envelope del catálogo congelado.
  */
 
-import { z, type ZodType } from "zod";
+import { z, type ZodType, type ZodTypeDef } from "zod";
 
 import { ContractViolationError } from "../core/errors.ts";
 
@@ -22,10 +22,10 @@ export interface ContractParseFailure {
 
 export class Contract<T> {
   readonly name: string;
-  readonly schema: ZodType<T>;
+  readonly schema: ZodType<T, ZodTypeDef, any>;
   readonly version: string;
 
-  constructor(name: string, schema: ZodType<T>, version = "1.0.0") {
+  constructor(name: string, schema: ZodType<T, ZodTypeDef, any>, version = "1.0.0") {
     this.name = name;
     this.schema = schema;
     this.version = version;
@@ -64,7 +64,7 @@ export class Contract<T> {
 /** Helper declarativo: new Contract("x", z.object({...})) */
 export function define_contract<T>(
   name: string,
-  schema: ZodType<T>,
+  schema: ZodType<T, ZodTypeDef, any>,
   version?: string,
 ): Contract<T> {
   return new Contract(name, schema, version);

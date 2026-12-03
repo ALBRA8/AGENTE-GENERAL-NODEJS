@@ -47,6 +47,13 @@ import {
 
 export interface ApiServerOptions {
   install_dev_rules?: boolean;
+  /**
+   * Punto de extensión genérico (equivale al hook `extra_extensions` del
+   * original Python): la especialización registra SUS rutas sobre el router
+   * de la semilla sin que la semilla conozca el dominio. La dependencia
+   * sigue siendo unidireccional (especialización -> semilla).
+   */
+  register_routes?: (router: Router) => void;
 }
 
 const SEED_RULES_PREFIX = "seed.";
@@ -363,6 +370,9 @@ export function create_api_server(runtime: Runtime, opts?: ApiServerOptions): ht
     const report = await doctor.diagnose(runtime);
     json_response(res, 200, report);
   });
+
+  // Rutas de especialización (si el llamador pasó el hook).
+  opts?.register_routes?.(router);
 
   // ---------------------------------------------------------------- dispatcher
   const server = http.createServer(async (req, res) => {

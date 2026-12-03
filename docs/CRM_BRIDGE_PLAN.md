@@ -1,5 +1,8 @@
 # PLAN — Bridge CRM en fase 2 (el sketch de agent-runtime, mapeado a la semilla)
 
+> **ESTADO: IMPLEMENTADO (fase 2.1).** Ver `docs/PHASES.md` y la sección
+> "Implementación" al final de este documento.
+
 > Este documento ES el plan del sketch que discutimos: implementar el runtime
 > de dispatch del CRM WhatsPower como ESPECIALIZACIÓN del gemelo Node — igual
 > que `albra_specialization/crm/bridge.py` vive sobre `albra_seed` en el
@@ -79,3 +82,73 @@ Cuando el bridge exista, el arranque del ecosistema:
   secreto compartido) — espejo de `cerebro-real.test.ts`.
 - `corepack pnpm -r typecheck/test/build` en el lado CRM quedan verdes con el
   semilla desplegada.
+
+---
+
+## Implementación (fase 2.1 — entregada)
+
+Archivos (la semilla queda intacta salvo el hook genérico):
+
+```
+src/albra_specialization/
+├── index.ts                 # exporta la especialización completa
+├── layer.ts                 # marcador de fase
+└── crm/
+    ├── contracts.ts         # contratos CONGELADOS (espejo dispatch.ts del CRM):
+    │                        # ConversationTurnReceivedSchema / DispatchAckSchema /
+    │                        # ExecutionResultSchema + catálogo de errores + 409 no-op
+    ├── bridge.ts            # POST /crm/dispatch: HMAC raw body timing-safe ±300s,
+    │                        # tenant D-014, rate limit por org, RBAC crm:dispatch
+    │                        # default-deny, firewall, HITL roundtrip, ledger acotado
+    │                        # (idempotency_key de la semilla), memoria T9 antes del ACK,
+    │                        # install_crm_dispatch / register_crm_dispatch_route
+    ├── turn_executor.ts     # loop 10 fases (identidad org:<id>) + entrega por la
+    │                        # API del bot (dispatchId, dropIfSuperseded; 409 = no-op
+    │                        # limpio; 5xx/red = reintento; outcome en memoria+auditoría)
+    ├── serve_main.ts        # boot incrustable (birth + grant dev + puerto 3005)
+    └── serve.ts             # ejecutable fino
+scripts/arrancar-ecosistema.mjs  # boot local multiplataforma + --stop + BRAIN_*_URL
+```
+
+Único cambio de semilla: `create_api_server(..., { register_routes })` — hook
+genérico de extensión (equivale al `extra_extensions` de `create_app` Python).
+Además `Contract` acepta esquemas Zod con `default()` (Input != Output) y
+`DevTokenAuthenticator` propaga los grants directos del principal — dos
+correcciones de tipografía/omisión, sin cambiar comportamiento.
+
+Entorno del puente:
+
+| Variable | Significado |
+|---|---|
+| `ALBRA_CRM_HMAC_SECRET` | secreto compartido con el gateway (sin él: 503) |
+| `ALBRA_CRM_BOT_API_URL` / `ALBRA_CRM_BOT_API_KEY` | API del bot para ENTREGAR (obligatoria en production) |
+| `ALBRA_CRM_DISPATCH_RATE_PER_MINUTE` | límite por organización (default 240) |
+| `AGENT_RUNTIME_PORT` | puerto del runtime completo (default 3005) |
+
+Pipeline final (orden invariante, fail-closed en cada paso):
+
+```
+503 config -> 401 bearer -> 401 HMAC(rawBody+ts) -> 422 contrato ->
+403 tenant_mismatch (X-Org-Id + D-014) -> 429 rate por org ->
+6b HITL en vuelo -> 6c replay del ledger -> 7 RBAC + firewall
+(403 / 202 approval_required) -> 9 memoria T9 -> 10 ACK + ejecución async
+```
+
+Notas de diseño diferidas del original Python (documentadas, todas a favor de
+la seguridad/observabilidad):
+
+1. El ACK añade `execution_id` (el CRM consulta EXECUTION_RESULT sin
+   adivinar ids); el replay añade `replay: true`.
+2. El replay del ledger se consulta ANTES de RBAC/firewall: un replay ya
+   pasó bearer+HMAC+contrato+tenant+rate, y su ACK es terminal (nunca
+   crea una segunda aprobación HITL).
+3. El 202 crea una solicitud REAL en el ApprovalEngine (el original solo
+   señalaba 202): habilita el roundtrip probado — aprobar y re-despachar el
+   MISMO event_id ejecuta; rechazar deja un no-op limpio `dropped`.
+4. El sufijo `#[rol]` del `organization.agentId` del wire CRM se normaliza a
+   `org:<id>` (formato D-014 del aislador Node); el agentId crudo queda en el
+   contenido de memoria.
+
+Verificación: 22 tests de pipeline + 4 cross-repo (proceso real, secreto
+compartido, bot falsa, SIGTERM limpio). Suite total 197 tests verdes;
+clean-room 7/7; parity 79/79; contamination clean.

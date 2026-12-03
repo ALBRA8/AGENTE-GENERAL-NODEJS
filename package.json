@@ -22,6 +22,7 @@
   },
   "scripts": {
     "dev": "node --experimental-strip-types src/albra_seed/api/serve.ts",
+    "dev:crm": "node --experimental-strip-types src/albra_specialization/crm/serve.ts",
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
     "test": "vitest run",
@@ -31,6 +32,8 @@
     "audit:matrix": "node --experimental-strip-types scripts/audit_matrix.ts",
     "contamination": "node --experimental-strip-types scripts/contamination_scan.ts",
     "clean-room": "node --experimental-strip-types scripts/clean_room_verify.ts",
+    "ecosistema": "node scripts/arrancar-ecosistema.mjs",
+    "ecosistema:stop": "node scripts/arrancar-ecosistema.mjs --stop",
     "cli": "node --experimental-strip-types src/albra_seed/cli/cli.ts"
   },
   "dependencies": {
