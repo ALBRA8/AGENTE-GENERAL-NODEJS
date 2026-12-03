@@ -36,6 +36,12 @@ export function assistant_message(content: string): Message {
   return { role: "assistant", content };
 }
 
+/** Canal de comunicación universal (espejo de CommunicationChannel en Python). */
+export type CommunicationChannel = "text" | "voice" | "image" | "document" | "api";
+
+/** Tipo de modalidad universal (espejo de ModalityType en Python). */
+export type ModalityType = "text" | "voice" | "image" | "video" | "document";
+
 /** Respuesta universal del agente. */
 export interface AgentResponse {
   content: string;

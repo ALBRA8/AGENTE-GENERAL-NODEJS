@@ -40,6 +40,8 @@ import { AutonomyManager } from "../autonomy/manager.ts";
 import { ProviderRouter } from "../providers/router.ts";
 import { OpenAICompatibleProvider } from "../providers/openai.ts";
 import { ZAIProvider, NVIDIAProvider, OllamaProvider } from "../providers/zai.ts";
+import { AnthropicProvider } from "../providers/anthropic_provider.ts";
+import { GroqProvider } from "../providers/groq_provider.ts";
 import { ToolRegistry } from "../tools/registry.ts";
 import { ToolExecutor } from "../tools/executor.ts";
 import { register_infra_tools } from "../tools/infra_tools.ts";
@@ -289,10 +291,13 @@ export class Runtime {
       attempts.push({ name: "openai", make: () => new OpenAICompatibleProvider({ name: "openai", base_url: "https://api.openai.com/v1", api_key: cfg.openai_api_key }) });
     }
     if (cfg.anthropic_api_key) {
-      attempts.push({ name: "anthropic", make: () => new OpenAICompatibleProvider({ name: "anthropic", base_url: "https://api.anthropic.com/v1", api_key: cfg.anthropic_api_key, model: "claude-3-5-haiku-latest" }) });
+      // Clase dedicada (espejo de providers/anthropic_provider.py): formato
+      // propio /v1/messages con x-api-key + anthropic-version.
+      attempts.push({ name: "anthropic", make: () => new AnthropicProvider({ api_key: cfg.anthropic_api_key }) });
     }
     if (cfg.groq_api_key) {
-      attempts.push({ name: "groq", make: () => new OpenAICompatibleProvider({ name: "groq", base_url: "https://api.groq.com/openai/v1", api_key: cfg.groq_api_key, model: "llama-3.1-8b-instant" }) });
+      // Clase dedicada (espejo de providers/groq_provider.py).
+      attempts.push({ name: "groq", make: () => new GroqProvider({ api_key: cfg.groq_api_key }) });
     }
     if (cfg.zai_api_key) {
       attempts.push({ name: "zai", make: () => new ZAIProvider({ api_key: cfg.zai_api_key }) });

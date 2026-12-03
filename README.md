@@ -27,7 +27,7 @@ La pureza se verifica con `npm run contamination` (escáner de dominio sobre `sr
 
 ## ✅ Qué es
 
-Una base modular, clonable y especializable con **123 entradas de ADN universal**
+Una base modular, clonable y especializable con **174 entradas de ADN universal**
 (`src/albra_seed/parity/dna.ts`) verificadas por `npm run parity`, organizadas en
 pilares + núcleo inmutable:
 
@@ -38,12 +38,14 @@ pilares + núcleo inmutable:
 | **Memoria y Conocimiento** | `memory` (MemoryDV org-scoped con node:sqlite), `provenance`, `evidence` |
 | **Seguridad** | `security`, `firewall` (default deny), `policy`, `autonomy` (L0..L5), `approvals` (HITL + suspensión durable) |
 | **Ejecución** | `execution` (runner/trace/idempotencia), `resilience` (timeout/retry/circuit/fallback), `jobs` (cola durable), `scheduler` (one-shot/interval/cron), `workflows` (DAG + HITL) |
-| **Observabilidad** | `observability`, `audit` (normal + tamper-evident), `doctor`, `recovery` |
-| **Extensibilidad** | `tools`, `skills`, `capabilities` |
-| **Interfaces** | `api` (node:http puro), `cli` (albra-node) |
+| **Observabilidad** | `observability`, `audit` (normal + tamper-evident), `doctor` (checks + matriz + reporte), `recovery` (clasificador + estrategias + auditoría dual) |
+| **Extensibilidad** | `tools`, `skills`, `capabilities` (registry + matrix + resolver) |
+| **Integración** | `handoff` (HITL entre agentes), `a2a` (Agent2Agent 1.0 sobre handoff), `mcp` (Model Context Protocol), `communication` (canales), `multimodal` (texto/voz/imagen/documento), `files` (handler/extractor/provenance), `audio` (ASR honesto) |
+| **Interfaces** | `api` (node:http puro, rutas espejo de routes/*.py), `cli` (albra-node, 11 comandos espejo) |
 
 Ver [docs/PHASES.md](docs/PHASES.md) para el roadmap (fase 2: motor durable + plugins/reasoning/
-**bridge CRM con el pipeline HMAC**; fase 3: MCP/A2A/handoff/multimodal/files) y
+**bridge CRM con el pipeline HMAC**; fase 3: MCP/A2A/handoff/communication/multimodal/files/audio
++ providers dedicados + brechas menores — **COMPLETAS**) y
 [docs/DURABLE_EXECUTION.md](docs/DURABLE_EXECUTION.md) para el motor de ejecución durable.
 
 ---
@@ -56,9 +58,9 @@ cd AGENTE-GENERAL-NODEJS
 npm install
 
 npm run birth            # birth contract: la semilla nace sin credenciales
-npm run parity           # 123/123 entradas de ADN verificadas
+npm run parity           # 174/174 entradas de ADN verificadas
 npm run contamination    # pureza de dominio (is_clean=true)
-npm test                 # suite Vitest completa (351 tests)
+npm test                 # suite Vitest completa (703 tests)
 npm run clean-room       # protocolo completo (7 gates)
 ```
 
@@ -92,6 +94,10 @@ Endpoints:
 - `GET /api/v1/execution/{id}` — traza owner-scoped; exige `execution:read`
 - `GET /api/v1/approvals/pending` — cola HITL (`{storage_scope, approvals}`); exige `approval:list`
 - `POST /api/v1/approvals/:id/decision` — decisión humana; exige `approval:decide`
+- `POST /api/v1/approvals/:id/resume` — reanudación explícita de la llamada persistida; exige `approval:resume`
+- `GET/PUT /api/v1/provider/config`, `PUT/DELETE /api/v1/provider/api-key`, `POST /api/v1/provider/test`, `POST /api/v1/provider/reset`, `GET /api/v1/provider/defaults` — ajustes de proveedor (cifrados en reposo con AES-256-GCM; token `ALBRA_PROVIDER_SETTINGS_TOKEN`)
+- `POST /api/v1/audio/transcribe` — ASR multipart con magic bytes + RBAC `audio:transcribe`
+- `POST /a2a/v1/` + `GET /.well-known/agent-card.json` — A2A 1.0 cuando se monta un `a2a_server`
 - `GET /internal/diagnostics` — reporte del Doctor; exige `diagnostics:read`
 
 Errores con envelope congelado `{"error": {code, message, details?}}` (D-013).

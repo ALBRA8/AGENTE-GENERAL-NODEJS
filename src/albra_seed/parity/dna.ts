@@ -169,6 +169,75 @@ export const DNA_ENTRIES: DnaEntry[] = [
   { id: "DNA-121", pillar: "feedback", component: "store", symbol: "InMemoryFeedbackStore", kind: "class", module: "feedback/store.ts", requirement: "tienda en memoria append-mostly con upsert" },
   { id: "DNA-122", pillar: "feedback", component: "store", symbol: "SQLiteFeedbackStore", kind: "class", module: "feedback/store.ts", requirement: "tienda durable node:sqlite con índices por agent/exec/type" },
   { id: "DNA-123", pillar: "feedback", component: "manager", symbol: "FeedbackManager", kind: "class", module: "feedback/manager.ts", requirement: "fachada con auto-correlación + provenance best-effort + summary" },
+
+  // ---- FASE 3: HANDOFF (integración universal — espejo de handoff.py) ----
+  { id: "DNA-124", pillar: "integration", component: "handoff", symbol: "HandoffManager", kind: "class", module: "handoff/manager.ts", requirement: "handoff con expiración, evidencia y auditoría" },
+  { id: "DNA-125", pillar: "integration", component: "handoff", symbol: "AgentRegistry", kind: "class", module: "handoff/registry.ts", requirement: "registro de agentes handoff con disponibilidad" },
+  { id: "DNA-126", pillar: "integration", component: "handoff", symbol: "HandoffTimeout", kind: "class", module: "handoff/timeout.ts", requirement: "timeout de handoff con fire() idempotente" },
+  { id: "DNA-127", pillar: "integration", component: "handoff", symbol: "seal_evidence", kind: "function", module: "handoff/evidence.ts", requirement: "evidencia handoff sellada con hash sha256" },
+
+  // ---- FASE 3: A2A (interoperabilidad universal — 8 componentes del ADN Python) ----
+  { id: "DNA-128", pillar: "integration", component: "a2a", symbol: "A2AServer", kind: "class", module: "a2a/server.ts", requirement: "servidor A2A sobre handoff (traducción, sin lógica de negocio)" },
+  { id: "DNA-129", pillar: "integration", component: "a2a", symbol: "A2AClient", kind: "class", module: "a2a/client.ts", requirement: "cliente A2A con send_task/get_status/cancel" },
+  { id: "DNA-130", pillar: "integration", component: "a2a", symbol: "A2AAdapter", kind: "class", module: "a2a/adapter.ts", requirement: "traducción task A2A <-> handoff request/response" },
+  { id: "DNA-131", pillar: "integration", component: "a2a", symbol: "A2ASecurityFilter", kind: "class", module: "a2a/security.ts", requirement: "perímetro de seguridad A2A (firewall+policy+approval)" },
+  { id: "DNA-132", pillar: "integration", component: "a2a", symbol: "HTTPTransport", kind: "class", module: "a2a/transport.ts", requirement: "transporte HTTP A2A 1.0 con fetch nativo" },
+  { id: "DNA-133", pillar: "integration", component: "a2a", symbol: "A2ARegistry", kind: "class", module: "a2a/registry.ts", requirement: "registro de agentes A2A validado" },
+  { id: "DNA-134", pillar: "integration", component: "a2a", symbol: "agent_card_to_wire", kind: "function", module: "a2a/wire.ts", requirement: "wire-format A2A 1.0 (card/tarea/mensaje JSON-RPC)" },
+  { id: "DNA-135", pillar: "integration", component: "a2a", symbol: "build_a2a_server", kind: "function", module: "a2a/exposition.ts", requirement: "exposición compuesta A2AServer + HandoffManager" },
+
+  // ---- FASE 3: MCP ----
+  { id: "DNA-136", pillar: "integration", component: "mcp", symbol: "MCPServer", kind: "class", module: "mcp/server.ts", requirement: "servidor MCP con capacidades registradas" },
+  { id: "DNA-137", pillar: "integration", component: "mcp", symbol: "MCPClient", kind: "class", module: "mcp/client.ts", requirement: "cliente MCP connect/discover/call con timeout" },
+  { id: "DNA-138", pillar: "integration", component: "mcp", symbol: "MCPRegistry", kind: "class", module: "mcp/registry.ts", requirement: "registro MCP con llamadas auditadas" },
+
+  // ---- FASE 3: COMUNICACIÓN ----
+  { id: "DNA-139", pillar: "integration", component: "communication", symbol: "CommunicationRouter", kind: "class", module: "communication/router.ts", requirement: "router de canales con TEXT por defecto y auditoría" },
+  { id: "DNA-140", pillar: "integration", component: "communication", symbol: "ChannelRegistry", kind: "class", module: "communication/registry.ts", requirement: "registro de adapters por canal" },
+
+  // ---- FASE 3: MULTIMODAL + FILES + AUDIO ----
+  { id: "DNA-141", pillar: "integration", component: "multimodal", symbol: "ModalityAdapter", kind: "class", module: "multimodal/base.ts", requirement: "adaptador base encode/decode/validate sin simular éxito" },
+  { id: "DNA-142", pillar: "integration", component: "multimodal", symbol: "DocumentAdapter", kind: "class", module: "multimodal/document.ts", requirement: "adaptador de documentos honesto (sondas de librerías)" },
+  { id: "DNA-143", pillar: "integration", component: "multimodal", symbol: "MultimodalRegistry", kind: "class", module: "multimodal/registry.ts", requirement: "registro de modalidades con readiness" },
+  { id: "DNA-144", pillar: "integration", component: "files", symbol: "FileHandler", kind: "class", module: "files/handler.ts", requirement: "manejo de archivos con provenance y errores tipados" },
+  { id: "DNA-145", pillar: "integration", component: "files", symbol: "ContentExtractor", kind: "class", module: "files/extractor.ts", requirement: "extracción de contenido vía DocumentAdapter" },
+  { id: "DNA-146", pillar: "integration", component: "files", symbol: "FileProvenance", kind: "class", module: "files/provenance.ts", requirement: "cadena de provenance de archivos verificable" },
+  { id: "DNA-147", pillar: "integration", component: "audio", symbol: "MockASRProvider", kind: "class", module: "audio/provider.ts", requirement: "proveedor ASR mock determinista (CORE_ONLY)" },
+  { id: "DNA-148", pillar: "integration", component: "audio", symbol: "validate_audio_bytes", kind: "function", module: "audio/validators.ts", requirement: "validación por magic bytes con límite de tamaño" },
+
+  // ---- FASE 3: PROVEEDORES EXTERNOS DEDICADOS ----
+  { id: "DNA-149", pillar: "cognitive", component: "providers", symbol: "AnthropicProvider", kind: "class", module: "providers/anthropic_provider.ts", requirement: "proveedor Anthropic /v1/messages perezoso" },
+  { id: "DNA-150", pillar: "cognitive", component: "providers", symbol: "GroqProvider", kind: "class", module: "providers/groq_provider.ts", requirement: "proveedor Groq compatible OpenAI perezoso" },
+  { id: "DNA-151", pillar: "cognitive", component: "providers", symbol: "ProviderFallback", kind: "class", module: "providers/fallback.ts", requirement: "cadena de fallback con transiciones registradas" },
+  { id: "DNA-152", pillar: "cognitive", component: "providers", symbol: "ProviderHealth", kind: "class", module: "providers/health.ts", requirement: "salud de proveedor por tasa de éxito y racha" },
+  { id: "DNA-153", pillar: "cognitive", component: "providers", symbol: "serialize_anthropic_messages", kind: "function", module: "providers/message_serialization.ts", requirement: "serialización anti-inyección con prefijo UNTRUSTED" },
+  { id: "DNA-154", pillar: "cognitive", component: "providers", symbol: "ProviderMetrics", kind: "class", module: "providers/metrics.ts", requirement: "métricas por proveedor con tasas" },
+
+  // ---- FASE 3: CAPACIDADES + POLÍTICA + MEMORIA VECTORIAL ----
+  { id: "DNA-155", pillar: "extensibility", component: "capabilities", symbol: "CapabilityMatrix", kind: "class", module: "capabilities/matrix.ts", requirement: "matriz de dependencias de capacidades desde el registro" },
+  { id: "DNA-156", pillar: "extensibility", component: "capabilities", symbol: "CapabilityResolver", kind: "class", module: "capabilities/resolver.ts", requirement: "resolución de capacidades con razones exactas de fallo" },
+  { id: "DNA-157", pillar: "security", component: "policy", symbol: "PolicyEvaluator", kind: "class", module: "policy/evaluator.ts", requirement: "evaluador default-deny con compuerta de permiso y upgrade DRY_RUN->HITL" },
+  { id: "DNA-158", pillar: "memory", component: "vector_store", symbol: "VectorMemoryStore", kind: "class", module: "memory/vector_store.ts", requirement: "store vectorial fail-closed sin simular similitudes" },
+  { id: "DNA-159", pillar: "execution", component: "step", symbol: "TraceStep", kind: "class", module: "execution/step.ts", requirement: "paso de traza con tool/provider/decision/evidence" },
+
+  // ---- FASE 3: OBSERVABILIDAD + SEGURIDAD + EVIDENCIA ----
+  { id: "DNA-160", pillar: "observability", component: "readiness", symbol: "ReadinessProbe", kind: "class", module: "observability/readiness.ts", requirement: "sonda de readiness con componentes críticos y razones" },
+  { id: "DNA-161", pillar: "provenance", component: "tracker", symbol: "ProvenanceTracker", kind: "class", module: "provenance/tracker.ts", requirement: "tracker de linaje con builders tipados y clamp de confianza" },
+  { id: "DNA-162", pillar: "security", component: "permissions", symbol: "PermissionRegistry", kind: "class", module: "security/permissions.ts", requirement: "registro de permisos jerárquicos con grant/revoke" },
+  { id: "DNA-163", pillar: "security", component: "output_redaction", symbol: "assess_suspicion", kind: "function", module: "security/output_redaction.ts", requirement: "detección de secretos en salida + redacción por patrones" },
+  { id: "DNA-164", pillar: "memory", component: "evidence", symbol: "CitationGate", kind: "class", module: "evidence/citation.ts", requirement: "compuerta de citas: citar o rechazar, jamás inventar" },
+  { id: "DNA-165", pillar: "memory", component: "evidence", symbol: "EvidenceContract", kind: "class", module: "evidence/contract.ts", requirement: "contrato FACT: confianza>=0.9 Y fuente verificada" },
+  { id: "DNA-166", pillar: "memory", component: "evidence", symbol: "EvidenceIntegrity", kind: "class", module: "evidence/integrity.ts", requirement: "integridad de evidencia con hash canónico y detección de alteración" },
+  { id: "DNA-167", pillar: "memory", component: "evidence", symbol: "SQLiteEvidenceStore", kind: "class", module: "evidence/store.ts", requirement: "tienda de evidencia durable node:sqlite" },
+
+  // ---- FASE 3: DOCTOR + RECOVERY + SETTINGS ----
+  { id: "DNA-168", pillar: "observability", component: "doctor", symbol: "CheckRegistry", kind: "class", module: "doctor/checks.ts", requirement: "registro de checks: missing->not_configured, excepción->error" },
+  { id: "DNA-169", pillar: "observability", component: "doctor", symbol: "DiagnosticMatrix", kind: "class", module: "doctor/matrix.ts", requirement: "matriz de diagnóstico 47 filas verbatim del original" },
+  { id: "DNA-170", pillar: "observability", component: "doctor", symbol: "DiagnosticReport", kind: "class", module: "doctor/report.ts", requirement: "reporte con rank del peor estado" },
+  { id: "DNA-171", pillar: "observability", component: "recovery", symbol: "RecoveryAudit", kind: "class", module: "recovery/audit.ts", requirement: "auditoría de recuperación en AMBOS logs con verificación" },
+  { id: "DNA-172", pillar: "observability", component: "recovery", symbol: "ErrorClassifier", kind: "class", module: "recovery/classifier.ts", requirement: "clasificación con prioridad security->resource->transient->..." },
+  { id: "DNA-173", pillar: "observability", component: "recovery", symbol: "RetryStrategy", kind: "class", module: "recovery/strategies.ts", requirement: "estrategias de recuperación; security/unknown -> none" },
+  { id: "DNA-174", pillar: "config", component: "settings_store", symbol: "save_api_key", kind: "function", module: "config/settings_store.ts", requirement: "config de proveedores cifrada en reposo (AES-256-GCM), fail-closed sin master key" },
 ];
 /** Total de entradas — se valida en tests genéticos y en parity_check. */
 export const DNA_TOTAL = DNA_ENTRIES.length;

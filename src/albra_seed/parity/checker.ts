@@ -119,6 +119,62 @@ import * as learning_proposal from "../learning/proposal.ts";
 import * as feedback_types from "../feedback/types.ts";
 import * as feedback_store from "../feedback/store.ts";
 import * as feedback_manager from "../feedback/manager.ts";
+// Fase 3 — integración universal (espejo completo del original Python).
+import * as handoff_contract from "../handoff/contract.ts";
+import * as handoff_evidence from "../handoff/evidence.ts";
+import * as handoff_manager from "../handoff/manager.ts";
+import * as handoff_registry from "../handoff/registry.ts";
+import * as handoff_timeout from "../handoff/timeout.ts";
+import * as a2a_card from "../a2a/card.ts";
+import * as a2a_contract from "../a2a/contract.ts";
+import * as a2a_adapter from "../a2a/adapter.ts";
+import * as a2a_security from "../a2a/security.ts";
+import * as a2a_transport from "../a2a/transport.ts";
+import * as a2a_server from "../a2a/server.ts";
+import * as a2a_client from "../a2a/client.ts";
+import * as a2a_registry from "../a2a/registry.ts";
+import * as a2a_wire from "../a2a/wire.ts";
+import * as a2a_exposition from "../a2a/exposition.ts";
+import * as mcp_server from "../mcp/server.ts";
+import * as mcp_client from "../mcp/client.ts";
+import * as mcp_registry from "../mcp/registry.ts";
+import * as communication_router from "../communication/router.ts";
+import * as communication_registry from "../communication/registry.ts";
+import * as multimodal_base from "../multimodal/base.ts";
+import * as multimodal_document from "../multimodal/document.ts";
+import * as multimodal_registry from "../multimodal/registry.ts";
+import * as files_handler from "../files/handler.ts";
+import * as files_extractor from "../files/extractor.ts";
+import * as files_provenance from "../files/provenance.ts";
+import * as audio_provider from "../audio/provider.ts";
+import * as audio_validators from "../audio/validators.ts";
+import * as providers_anthropic from "../providers/anthropic_provider.ts";
+import * as providers_groq from "../providers/groq_provider.ts";
+import * as providers_fallback from "../providers/fallback.ts";
+import * as providers_health from "../providers/health.ts";
+import * as providers_message_serialization from "../providers/message_serialization.ts";
+import * as providers_metrics from "../providers/metrics.ts";
+import * as capabilities_matrix from "../capabilities/matrix.ts";
+import * as capabilities_resolver from "../capabilities/resolver.ts";
+import * as policy_evaluator from "../policy/evaluator.ts";
+import * as memory_vector_store from "../memory/vector_store.ts";
+import * as execution_step from "../execution/step.ts";
+import * as provenance_tracker from "../provenance/tracker.ts";
+import * as observability_readiness from "../observability/readiness.ts";
+import * as security_permissions from "../security/permissions.ts";
+import * as security_output_redaction from "../security/output_redaction.ts";
+import * as evidence_citation from "../evidence/citation.ts";
+import * as evidence_contract from "../evidence/contract.ts";
+import * as evidence_integrity from "../evidence/integrity.ts";
+import * as evidence_store from "../evidence/store.ts";
+import * as doctor_checks from "../doctor/checks.ts";
+import * as doctor_matrix from "../doctor/matrix.ts";
+import * as doctor_report from "../doctor/report.ts";
+import * as recovery_audit from "../recovery/audit.ts";
+import * as recovery_classifier from "../recovery/classifier.ts";
+import * as recovery_strategies from "../recovery/strategies.ts";
+import * as config_settings_store from "../config/settings_store.ts";
+import * as api_context from "../api/context.ts";
 import * as parity_dna from "./dna.ts";
 
 /** Registro de namespaces por módulo (clave = campo `module` del ADN). */
@@ -236,6 +292,62 @@ export const MODULES: Record<string, Record<string, unknown>> = {
   "feedback/types.ts": feedback_types,
   "feedback/store.ts": feedback_store,
   "feedback/manager.ts": feedback_manager,
+  // Fase 3 — integración universal (espejo completo del original Python).
+  "handoff/contract.ts": handoff_contract,
+  "handoff/evidence.ts": handoff_evidence,
+  "handoff/manager.ts": handoff_manager,
+  "handoff/registry.ts": handoff_registry,
+  "handoff/timeout.ts": handoff_timeout,
+  "a2a/card.ts": a2a_card,
+  "a2a/contract.ts": a2a_contract,
+  "a2a/adapter.ts": a2a_adapter,
+  "a2a/security.ts": a2a_security,
+  "a2a/transport.ts": a2a_transport,
+  "a2a/server.ts": a2a_server,
+  "a2a/client.ts": a2a_client,
+  "a2a/registry.ts": a2a_registry,
+  "a2a/wire.ts": a2a_wire,
+  "a2a/exposition.ts": a2a_exposition,
+  "mcp/server.ts": mcp_server,
+  "mcp/client.ts": mcp_client,
+  "mcp/registry.ts": mcp_registry,
+  "communication/router.ts": communication_router,
+  "communication/registry.ts": communication_registry,
+  "multimodal/base.ts": multimodal_base,
+  "multimodal/document.ts": multimodal_document,
+  "multimodal/registry.ts": multimodal_registry,
+  "files/handler.ts": files_handler,
+  "files/extractor.ts": files_extractor,
+  "files/provenance.ts": files_provenance,
+  "audio/provider.ts": audio_provider,
+  "audio/validators.ts": audio_validators,
+  "providers/anthropic_provider.ts": providers_anthropic,
+  "providers/groq_provider.ts": providers_groq,
+  "providers/fallback.ts": providers_fallback,
+  "providers/health.ts": providers_health,
+  "providers/message_serialization.ts": providers_message_serialization,
+  "providers/metrics.ts": providers_metrics,
+  "capabilities/matrix.ts": capabilities_matrix,
+  "capabilities/resolver.ts": capabilities_resolver,
+  "policy/evaluator.ts": policy_evaluator,
+  "memory/vector_store.ts": memory_vector_store,
+  "execution/step.ts": execution_step,
+  "provenance/tracker.ts": provenance_tracker,
+  "observability/readiness.ts": observability_readiness,
+  "security/permissions.ts": security_permissions,
+  "security/output_redaction.ts": security_output_redaction,
+  "evidence/citation.ts": evidence_citation,
+  "evidence/contract.ts": evidence_contract,
+  "evidence/integrity.ts": evidence_integrity,
+  "evidence/store.ts": evidence_store,
+  "doctor/checks.ts": doctor_checks,
+  "doctor/matrix.ts": doctor_matrix,
+  "doctor/report.ts": doctor_report,
+  "recovery/audit.ts": recovery_audit,
+  "recovery/classifier.ts": recovery_classifier,
+  "recovery/strategies.ts": recovery_strategies,
+  "config/settings_store.ts": config_settings_store,
+  "api/context.ts": api_context,
   "parity/dna.ts": parity_dna,
 };
 

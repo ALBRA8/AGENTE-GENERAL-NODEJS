@@ -186,20 +186,56 @@ verificadas **123/123**; contaminación clean (127 archivos); clean-room
 warnings de traza sin equivalente Node, store Node más estricto en lectura
 cross-org).
 
-## 🔮 Fase 3 — Integración y ecosistema
+## ✅ Fase 3 — Integración y ecosistema (COMPLETA)
 
 La fase 2 quedó COMPLETA (2.1 bridge + 2.2 durable + 2.3 extensibilidad/
-razonamiento/aprendizaje). Siguiente tramo según el original Python:
+razonamiento/aprendizaje). La fase 3 cierra la paridad con el original
+Python (`AGENTE-GENERAL`) espejando TODOS los módulos que faltaban:
 
-- MCP (server/client/registry/validator) — Model Context Protocol.
-- A2A 1.0 (card/wire/transport/client/security perimeter cerrado).
-- Handoff entre agentes (manager/registry/timeout/evidence).
-- Communication router + channel adapters.
-- Multimodal (text/voice/image/document adapters).
-- Files (handler/extractor/metadata/provenance).
-- Memory vector_store (embeddings opcionales).
-- Learning/feedback (proposals + stores).
-- Dashboard web (fuera de la semilla; UI separada).
+- **Handoff** (`handoff/`): contract/evidence/manager/registry/timeout —
+  handoff entre agentes con expiración, evidencia sellada y auditoría.
+- **A2A 1.0** (`a2a/`): los 8 componentes del ADN Python (card/contract/
+  adapter/security/transport/server/client/registry) + wire/exposition/
+  observers, compuestos sobre HandoffManager real. Rutas HTTP montadas
+  (`POST /a2a/v1/` + well-known) e **interop externa probada con un
+  agente remoto no-ALBRA por HTTP real** (`tests/a2a/`).
+- **MCP** (`mcp/`): protocol/server/client/registry/validator — JSON-RPC
+  de capacidades con timeout y llamadas auditadas.
+- **Communication** (`communication/`): message/adapter/registry/router —
+  canales con TEXT por defecto, ring buffer y sinks tolerantes a fallos.
+- **Multimodal** (`multimodal/`): base/text/image/document/voice/registry —
+  honestidad de alcance: sin librería externa, decode falla controlado
+  (jamás simula éxito).
+- **Files** (`files/`): metadata (magic bytes + sha256)/extractor/handler/
+  provenance — cadena de provenance de archivos verificable.
+- **Audio** (`audio/`): exceptions/schemas/validators/provider — ASR REST
+  perezoso + Mock determinista + ruta `POST /api/v1/audio/transcribe`.
+- **Providers dedicados** (`providers/`): anthropic_provider, groq_provider,
+  fallback, health, message_serialization (prefijo UNTRUSTED), metrics —
+  el runtime usa las clases dedicadas cuando hay credenciales.
+- **Brechas menores espejadas**: capabilities/matrix+resolver,
+  policy/evaluator (default-deny con upgrade DRY_RUN->HITL),
+  memory/vector_store (fail-closed), execution/step, provenance/tracker,
+  observability/readiness, security/permissions+output_redaction,
+  evidence/citation+contract+integrity+store, doctor/checks+builtin_checks
+  +matrix+report (matriz de 47 filas verbatim), recovery/audit+classifier
+  +strategies, config/settings_store (AES-256-GCM, clave formato Fernet),
+  cli/commands (11 comandos + context + render), api/context+schemas+
+  routes (8 routers espejo de routes/*.py con RequestContext compartido).
+
+Verificación fase 3: **352 tests nuevos** (handoff 8, mcp 7, communication
+7, audio 12 + 18 API, multimodal 6, files 9, providers extras 33 + 8
+serialización, a2a 87, capabilities 6, brechas A 31, brechas B 85, CLI 23,
+provider settings API 26, interop externa incluida en a2a) — suite total
+**703 verdes** (49 archivos); ADN crecido a **174 entradas** (DNA-124..
+DNA-174) verificadas **174/174**; contaminación clean (219 archivos);
+clean-room 7/7. Desviaciones honestas documentadas en cada módulo
+(hash canónico JSON distinto entre runtimes, cifrado AES-256-GCM en vez
+de Fernet, exenciones locales de audio espejadas).
+
+Pendiente para otra etapa (decisión del propietario): la especialización
+CRM ya construida se congela aquí; **no** se añaden más adiciones de dominio.
+Dashboard web: UI separada fuera de la semilla.
 
 ## Regla de oro
 

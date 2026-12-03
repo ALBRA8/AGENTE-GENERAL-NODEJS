@@ -235,6 +235,124 @@ export { Contract, define_contract } from "./contracts/base.ts";
 export { ContractRegistry } from "./contracts/registry.ts";
 export { EvidenceManager, is_fact_eligible } from "./evidence/manager.ts";
 
+// ---- Fase 3: integración universal (espejo completo del original) ----
+
+// Handoff (espejo de handoff/)
+export { HandoffManager } from "./handoff/manager.ts";
+export { AgentRegistry } from "./handoff/registry.ts";
+export { HandoffTimeout } from "./handoff/timeout.ts";
+export {
+  create_handoff_request,
+  create_handoff_response,
+  handoff_response_success,
+  handoff_response_failure,
+  handoff_response_timeout,
+  HANDOFF_STATUSES,
+  type HandoffRequest,
+  type HandoffResponse,
+  type HandoffStatus,
+} from "./handoff/contract.ts";
+
+// A2A (espejo de a2a/ — interoperabilidad universal)
+export {
+  A2AServer,
+  type HandoffHandlerFn,
+} from "./a2a/server.ts";
+export { A2AClient } from "./a2a/client.ts";
+export { A2AAdapter } from "./a2a/adapter.ts";
+export { A2ASecurityFilter } from "./a2a/security.ts";
+export { HTTPTransport, InProcessTransport } from "./a2a/transport.ts";
+export { A2ARegistry } from "./a2a/registry.ts";
+export {
+  agent_card_to_wire,
+  task_to_wire,
+  wire_to_task,
+  make_jsonrpc_request,
+  make_jsonrpc_response,
+} from "./a2a/wire.ts";
+export { build_a2a_server, create_a2a_http_handler } from "./a2a/exposition.ts";
+export {
+  create_a2a_task,
+  TASK_STATES,
+  type A2ATask,
+  type TaskState,
+} from "./a2a/contract.ts";
+export { manifest_to_card, type AgentCard } from "./a2a/card.ts";
+
+// MCP (espejo de mcp/)
+export { InMemoryMCPServer } from "./mcp/server.ts";
+export { InMemoryMCPClient } from "./mcp/client.ts";
+export { MCPRegistry } from "./mcp/registry.ts";
+export { MCPValidator } from "./mcp/validator.ts";
+export { new_mcp_request, type MCPRequest, type MCPResponse } from "./mcp/protocol.ts";
+
+// Communication (espejo de communication/)
+export { CommunicationRouter } from "./communication/router.ts";
+export { ChannelRegistry } from "./communication/registry.ts";
+export { TextChannelAdapter } from "./communication/adapter.ts";
+export { CommunicationMessage, Attachment } from "./communication/message.ts";
+
+// Multimodal + files + audio (espejo de multimodal/, files/, audio/)
+export { MultimodalRegistry } from "./multimodal/registry.ts";
+export { TextAdapter } from "./multimodal/text.ts";
+export { ImageAdapter } from "./multimodal/image.ts";
+export { DocumentAdapter } from "./multimodal/document.ts";
+export { VoiceAdapter } from "./multimodal/voice.ts";
+export { FileHandler } from "./files/handler.ts";
+export { ContentExtractor } from "./files/extractor.ts";
+export { FileProvenance } from "./files/provenance.ts";
+export { FileMetadata, sniff_mime } from "./files/metadata.ts";
+export { MockASRProvider, RestASRProvider, get_default_asr_provider } from "./audio/provider.ts";
+export { validate_audio_bytes, DEFAULT_MAX_AUDIO_BYTES } from "./audio/validators.ts";
+
+// Providers dedicados (espejo de providers/*.py)
+export { AnthropicProvider } from "./providers/anthropic_provider.ts";
+export { GroqProvider } from "./providers/groq_provider.ts";
+export { ProviderFallback } from "./providers/fallback.ts";
+export { ProviderHealth } from "./providers/health.ts";
+export {
+  serialize_openai_compatible_messages,
+  serialize_anthropic_messages,
+} from "./providers/message_serialization.ts";
+export { ProviderMetrics } from "./providers/metrics.ts";
+
+// Capacidades / política / memoria vectorial (espejos de *.py)
+export { CapabilityMatrix } from "./capabilities/matrix.ts";
+export { CapabilityResolver as UniversalCapabilityResolver } from "./capabilities/resolver.ts";
+export { PolicyEvaluator } from "./policy/evaluator.ts";
+export { VectorMemoryStore } from "./memory/vector_store.ts";
+export { TraceStep } from "./execution/step.ts";
+export { ProvenanceTracker as UniversalProvenanceTracker } from "./provenance/tracker.ts";
+export { ReadinessProbe as UniversalReadinessProbe } from "./observability/readiness.ts";
+
+// Seguridad / evidencia / doctor / recovery / settings (espejos de *.py)
+export { PermissionRegistry } from "./security/permissions.ts";
+export { assess_suspicion, redact_secrets as redact_output_secrets } from "./security/output_redaction.ts";
+export { CitationGate } from "./evidence/citation.ts";
+export { EvidenceContract } from "./evidence/contract.ts";
+export { EvidenceIntegrity } from "./evidence/integrity.ts";
+export { InMemoryEvidenceStore, SQLiteEvidenceStore } from "./evidence/store.ts";
+export { CheckRegistry } from "./doctor/checks.ts";
+export { default_registry } from "./doctor/builtin_checks.ts";
+export { DiagnosticMatrix } from "./doctor/matrix.ts";
+export { DiagnosticReport } from "./doctor/report.ts";
+export { RecoveryAudit } from "./recovery/audit.ts";
+export { ErrorClassifier as UniversalErrorClassifier } from "./recovery/classifier.ts";
+export { RetryStrategy, FallbackStrategy, RestartComponentStrategy, GracefulDegradationStrategy } from "./recovery/strategies.ts";
+export {
+  get_config,
+  save_config,
+  save_api_key,
+  get_api_key,
+  clear_api_key,
+  record_test_result,
+  reset_to_defaults,
+  DEFAULT_CONFIG,
+  NVIDIA_DEFAULTS,
+  ProviderConfigError,
+  SettingsEncryptionError,
+} from "./config/settings_store.ts";
+
 // Paridad / Pureza
 export { DNA_ENTRIES, DNA_TOTAL } from "./parity/dna.ts";
 export { ParityChecker } from "./parity/checker.ts";
