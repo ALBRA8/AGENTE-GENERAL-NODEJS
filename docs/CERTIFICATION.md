@@ -3,26 +3,26 @@
 > Registro canónico de gates y números. REGENERA todo con `npm run clean-room`
 > (los números de este documento se reproducen con el comando, no al revés).
 
-## Gates de código (fase 1 + bridge fase 2.1)
+## Gates de código (fase 1 + bridge fase 2.1 + durable fase 2.2)
 
 | Gate | Comando | Resultado |
 |---|---|---|
 | Typecheck | `npm run typecheck` (tsc --noEmit, strict) | PASS (0 errores) |
 | Birth contract | `npm run birth` | **PASS** — `runtime_ready=true`, `mock_available=true`, `agent_loop_ok=true`, `memory_ok=true`, `audit_ok=true`, `external_providers=[]`, `bootstrap_source=auto` |
-| Paridad genética | `npm run parity` | **PASS** — 79/79 entradas de ADN, `is_pure_seed=true` |
-| Contaminación | `npm run contamination` | **PASS** — `is_clean=true`, 88 archivos, 0 hallazgos |
-| Tests | `npm test` (vitest run) | **PASS** — 197 tests, 20 archivos |
+| Paridad genética | `npm run parity` | **PASS** — 98/98 entradas de ADN, `is_pure_seed=true` |
+| Contaminación | `npm run contamination` | **PASS** — `is_clean=true`, 104 archivos, 0 hallazgos |
+| Tests | `npm test` (vitest run) | **PASS** — 282 tests, 25 archivos |
 | Build | `npm run build` | PASS — `dist/` importable (incluye `albra_specialization/crm/`) |
 | Clean-room | `npm run clean-room` | **PASS (7/7 required)** |
 
-## Desglose de tests (197)
+## Desglose de tests (282)
 
 | Suite | Archivos | Tests |
 |---|---|---|
-| Unit | 13 | 135 |
+| Unit | 18 | 220 (incluye 85 nuevos: 27 jobs, 20 scheduler, 21 workflows, 8 dispatch ledger, 17 suspensión HITL durable) |
 | Integration (API real + bridge CRM) | 3 | 45 (19 API + 22 pipeline del puente + 4 cross-repo) |
 | Golden (birth + flujos end-to-end) + Genetic | 4 | 17 |
-| **Total** | **20** | **197** |
+| **Total** | **25** | **282** |
 
 Cobertura de invariantes crítica (ejemplos):
 - Firewall: default deny, orden kill switch > cooldown > rate limit > reglas.
@@ -41,6 +41,18 @@ Cobertura de invariantes crítica (ejemplos):
   del bot con `dispatchId` + `dropIfSuperseded`; 409 `dispatch_superado` /
   `ai_paused` como no-op limpio; bot 500 -> reintentos + outcome honesto;
   cross-repo con el proceso real, secreto compartido y SIGTERM limpio.
+- Ejecución durable (fase 2.2): cola FIFO durable que sobrevive la reapertura
+  del archivo; dispatch ledger — slot único por call_id, claim one-shot entre
+  workers, complete sólo con el token vigente, outcome `uncertain` jamás
+  reintentable; migración aditiva de base legacy sin call_id verificada;
+  scheduler — cron sin dependencias con semántica Python de dow, loop de
+  fondo que jamás muere por un error de dispatch; workflows — ciclo detectado
+  por Kahn en build, fallback que salva el run, HITL pausa + resume con input
+  humano persistido en el estado; suspensión durable — digest canónico
+  independiente del orden de claves y JSON estricto, decisión idempotente con
+  autorización obligatoria, claim único con binding estricto, `:memory:`
+  prohibido, schema_version desconocida falla cerrada, dos instancias sobre
+  el mismo archivo se observan por polling.
 - Recovery: rechaza estrategias peligrosas; SECURITY/UNKNOWN jamás auto-recuperan.
 
 ## Invariantes estructurales verificados

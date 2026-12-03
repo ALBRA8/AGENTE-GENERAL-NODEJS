@@ -5,11 +5,19 @@
  * producen estos tipos; nada fuera de core/ los redefine.
  */
 
+import { randomUUID } from "node:crypto";
+
 import type {
   AGENT_LOOP_PHASES,
   FACT_SOURCE_TYPES,
   LIFECYCLE_PHASES,
 } from "./constants.ts";
+
+/** Id con prefijo determinista para trazabilidad (espejo de core/types.py). */
+export function new_id(prefix = ""): string {
+  const base = randomUUID().replace(/-/g, "");
+  return prefix ? `${prefix}_${base}` : base;
+}
 
 /** Rol de un mensaje en una conversación con el LLM. */
 export type MessageRole = "user" | "assistant" | "system" | "tool";
@@ -219,6 +227,8 @@ export interface ApprovalRequest {
   status: ApprovalStatus;
   created_at: string;
   expires_at: string;
+  /** Tool-call vinculado a esta aprobación (ledger de dispatch durable). */
+  call_id?: string | null;
   evidence?: ApprovalEvidence;
   decided_by?: string | null;
   decided_at?: string | null;

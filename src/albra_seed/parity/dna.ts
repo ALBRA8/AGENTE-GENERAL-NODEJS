@@ -118,6 +118,27 @@ export const DNA_ENTRIES: DnaEntry[] = [
   { id: "DNA-077", pillar: "parity", component: "parity", symbol: "DNA_ENTRIES", kind: "const", module: "parity/dna.ts", requirement: "el ADN se conoce a sí mismo" },
   { id: "DNA-078", pillar: "parity", component: "parity", symbol: "ParityChecker", kind: "class", module: "parity/checker.ts", requirement: "verificación 1:1 del ADN" },
   { id: "DNA-079", pillar: "parity", component: "contamination", symbol: "scan_directory", kind: "function", module: "contamination/scanner.ts", requirement: "pureza de dominio de la semilla" },
+
+  // ---- EJECUCIÓN DURABLE (fase 2.2) ----
+  { id: "DNA-080", pillar: "jobs", component: "job", symbol: "Job", kind: "class", module: "jobs/job.ts", requirement: "unidad de trabajo asíncrona con ciclo de vida" },
+  { id: "DNA-081", pillar: "jobs", component: "queue", symbol: "InMemoryJobQueue", kind: "class", module: "jobs/queue.ts", requirement: "cola FIFO en memoria con índice" },
+  { id: "DNA-082", pillar: "jobs", component: "queue", symbol: "SQLiteJobQueue", kind: "class", module: "jobs/sqlite_queue.ts", requirement: "cola durable node:sqlite (jobs + job_queue_order)" },
+  { id: "DNA-083", pillar: "jobs", component: "history", symbol: "InMemoryJobHistory", kind: "class", module: "jobs/history.ts", requirement: "historial volátil de jobs terminales" },
+  { id: "DNA-084", pillar: "jobs", component: "history", symbol: "SQLiteJobHistory", kind: "class", module: "jobs/history.ts", requirement: "historial durable append-only de jobs terminales" },
+  { id: "DNA-085", pillar: "jobs", component: "manager", symbol: "JobManager", kind: "class", module: "jobs/manager.ts", requirement: "submit/run/retry/cancel con timeout y history" },
+  { id: "DNA-086", pillar: "scheduler", component: "trigger", symbol: "OneShotTrigger", kind: "class", module: "scheduler/trigger.ts", requirement: "dispara una vez en instante fijo" },
+  { id: "DNA-087", pillar: "scheduler", component: "trigger", symbol: "IntervalTrigger", kind: "class", module: "scheduler/trigger.ts", requirement: "dispara cada N segundos desde start_at" },
+  { id: "DNA-088", pillar: "scheduler", component: "trigger", symbol: "CronTrigger", kind: "class", module: "scheduler/trigger.ts", requirement: "cron 5 campos con parser mínimo sin dependencias" },
+  { id: "DNA-089", pillar: "scheduler", component: "task", symbol: "ScheduledTask", kind: "class", module: "scheduler/task.ts", requirement: "trigger + target + payload con next_run" },
+  { id: "DNA-090", pillar: "scheduler", component: "scheduler", symbol: "Scheduler", kind: "class", module: "scheduler/scheduler.ts", requirement: "tick universal sin dominio; loop de fondo" },
+  { id: "DNA-091", pillar: "workflows", component: "graph", symbol: "WorkflowGraph", kind: "class", module: "workflows/graph.ts", requirement: "DAG con Kahn y detección de ciclos en build" },
+  { id: "DNA-092", pillar: "workflows", component: "state", symbol: "WorkflowState", kind: "class", module: "workflows/state.ts", requirement: "estado de run con pausa HITL y resume" },
+  { id: "DNA-093", pillar: "workflows", component: "executor", symbol: "WorkflowExecutor", kind: "class", module: "workflows/executor.ts", requirement: "retry/timeout/fallback/HITL sobre el grafo" },
+  { id: "DNA-094", pillar: "workflows", component: "engine", symbol: "WorkflowEngine", kind: "class", module: "workflows/engine.ts", requirement: "fachada run/resume con traza de ejecución" },
+  { id: "DNA-095", pillar: "workflows", component: "registry", symbol: "WorkflowRegistry", kind: "class", module: "workflows/registry.ts", requirement: "registro de definiciones + graphs compilados" },
+  { id: "DNA-096", pillar: "security", component: "suspension", symbol: "SuspendedExecutionCoordinator", kind: "class", module: "approvals/suspension.ts", requirement: "decisión/claim atómico in-process de llamadas bound" },
+  { id: "DNA-097", pillar: "security", component: "suspension", symbol: "canonical_arguments_sha256", kind: "function", module: "approvals/suspension.ts", requirement: "digest determinista de argumentos (JSON estricto)" },
+  { id: "DNA-098", pillar: "security", component: "suspension", symbol: "SQLiteSuspendedExecutionCoordinator", kind: "class", module: "approvals/suspended_sqlite_store.ts", requirement: "HITL durable multi-proceso; claim at-most-once" },
 ];
 
 /** Total de entradas — se valida en tests genéticos y en parity_check. */

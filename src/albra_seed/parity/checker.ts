@@ -50,6 +50,21 @@ import * as approvals_request from "../approvals/request.ts";
 import * as approvals_escalation from "../approvals/escalation.ts";
 import * as approvals_evidence from "../approvals/evidence.ts";
 import * as approvals_memory_store from "../approvals/memory_store.ts";
+import * as approvals_suspension from "../approvals/suspension.ts";
+import * as approvals_suspended_sqlite from "../approvals/suspended_sqlite_store.ts";
+import * as jobs_job from "../jobs/job.ts";
+import * as jobs_queue from "../jobs/queue.ts";
+import * as jobs_sqlite_queue from "../jobs/sqlite_queue.ts";
+import * as jobs_history from "../jobs/history.ts";
+import * as jobs_manager from "../jobs/manager.ts";
+import * as scheduler_trigger from "../scheduler/trigger.ts";
+import * as scheduler_task from "../scheduler/task.ts";
+import * as scheduler_scheduler from "../scheduler/scheduler.ts";
+import * as workflows_graph from "../workflows/graph.ts";
+import * as workflows_state from "../workflows/state.ts";
+import * as workflows_executor from "../workflows/executor.ts";
+import * as workflows_engine from "../workflows/engine.ts";
+import * as workflows_registry from "../workflows/registry.ts";
 import * as security_auth from "../security/auth.ts";
 import * as security_roles from "../security/roles.ts";
 import * as security_secrets from "../security/secrets.ts";
@@ -129,6 +144,21 @@ export const MODULES: Record<string, Record<string, unknown>> = {
   "approvals/escalation.ts": approvals_escalation,
   "approvals/evidence.ts": approvals_evidence,
   "approvals/memory_store.ts": approvals_memory_store,
+  "approvals/suspension.ts": approvals_suspension,
+  "approvals/suspended_sqlite_store.ts": approvals_suspended_sqlite,
+  "jobs/job.ts": jobs_job,
+  "jobs/queue.ts": jobs_queue,
+  "jobs/sqlite_queue.ts": jobs_sqlite_queue,
+  "jobs/history.ts": jobs_history,
+  "jobs/manager.ts": jobs_manager,
+  "scheduler/trigger.ts": scheduler_trigger,
+  "scheduler/task.ts": scheduler_task,
+  "scheduler/scheduler.ts": scheduler_scheduler,
+  "workflows/graph.ts": workflows_graph,
+  "workflows/state.ts": workflows_state,
+  "workflows/executor.ts": workflows_executor,
+  "workflows/engine.ts": workflows_engine,
+  "workflows/registry.ts": workflows_registry,
   "security/auth.ts": security_auth,
   "security/roles.ts": security_roles,
   "security/secrets.ts": security_secrets,

@@ -67,6 +67,41 @@ export { ExecutionTrace } from "./execution/trace.ts";
 export { IdempotencyManager, idempotency_key } from "./execution/idempotency.ts";
 export { with_timeout, RetryExecutor, CircuitBreaker } from "./resilience/index.ts";
 
+// Ejecución durable (fase 2.2): jobs, scheduler, workflows
+export { Job, JOB_STATUSES } from "./jobs/job.ts";
+export type { JobStatus, JobData } from "./jobs/job.ts";
+export { InMemoryJobQueue } from "./jobs/queue.ts";
+export type { JobQueue } from "./jobs/queue.ts";
+export { SQLiteJobQueue } from "./jobs/sqlite_queue.ts";
+export { InMemoryJobHistory, SQLiteJobHistory } from "./jobs/history.ts";
+export type { JobHistory } from "./jobs/history.ts";
+export { JobManager } from "./jobs/manager.ts";
+export type { JobHandler } from "./jobs/manager.ts";
+export { Trigger, OneShotTrigger, IntervalTrigger, CronTrigger } from "./scheduler/trigger.ts";
+export { ScheduledTask } from "./scheduler/task.ts";
+export { Scheduler } from "./scheduler/scheduler.ts";
+export type { DispatchFn } from "./scheduler/scheduler.ts";
+export { WorkflowGraph, WorkflowCycleError, WorkflowValidationError } from "./workflows/graph.ts";
+export type { WorkflowDefinition } from "./workflows/graph.ts";
+export { WorkflowState, WORKFLOW_RUN_STATUSES } from "./workflows/state.ts";
+export type { WorkflowRunStatus } from "./workflows/state.ts";
+export { normalize_step, step_is_decision, WORKFLOW_STEP_TYPES } from "./workflows/step.ts";
+export type { WorkflowStepData, WorkflowStepType, RetryPolicy, WorkflowBranch } from "./workflows/step.ts";
+export { WorkflowExecutor, WorkflowExecutionFailed } from "./workflows/executor.ts";
+export type { StepHandler } from "./workflows/executor.ts";
+export { WorkflowEngine } from "./workflows/engine.ts";
+export { WorkflowRegistry, WorkflowNotFoundError, WorkflowAlreadyRegisteredError } from "./workflows/registry.ts";
+
+// Suspensión HITL durable (fase 2.2)
+export {
+  SuspendedExecutionCoordinator,
+  SuspendedExecutionError,
+  canonical_arguments_sha256,
+} from "./approvals/suspension.ts";
+export type { SuspendedExecution, SuspendedExecutionState } from "./approvals/suspension.ts";
+export { SQLiteSuspendedExecutionCoordinator } from "./approvals/suspended_sqlite_store.ts";
+export type { DispatchOutcome } from "./approvals/suspended_sqlite_store.ts";
+
 // Tools / Skills / Capabilities
 export { ToolRegistry } from "./tools/registry.ts";
 export { ToolExecutor } from "./tools/executor.ts";

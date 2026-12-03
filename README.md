@@ -27,23 +27,24 @@ La pureza se verifica con `npm run contamination` (escáner de dominio sobre `sr
 
 ## ✅ Qué es
 
-Una base modular, clonable y especializable con **79 entradas de ADN universal**
+Una base modular, clonable y especializable con **98 entradas de ADN universal**
 (`src/albra_seed/parity/dna.ts`) verificadas por `npm run parity`, organizadas en
-8 pilares + núcleo inmutable:
+pilares + núcleo inmutable:
 
-| Pilar | Componentes (fase 1 IMPLEMENTED) |
+| Pilar | Componentes |
 |---|---|
 | **Núcleo Técnico** | `core` (types/identity/config/constants/base/errors), `config` (loader/validator/manager) |
 | **Cognitivo** | `context` (AsyncLocalStorage), `contracts` (Zod), `providers` (Mock + router + OpenAI/ZAI/NVIDIA/Ollama perezosos) |
 | **Memoria y Conocimiento** | `memory` (MemoryDV org-scoped con node:sqlite), `provenance`, `evidence` |
-| **Seguridad** | `security`, `firewall` (default deny), `policy`, `autonomy` (L0..L5), `approvals` (HITL) |
-| **Ejecución** | `execution` (runner/trace/idempotencia), `resilience` (timeout/retry/circuit/fallback) |
+| **Seguridad** | `security`, `firewall` (default deny), `policy`, `autonomy` (L0..L5), `approvals` (HITL + suspensión durable) |
+| **Ejecución** | `execution` (runner/trace/idempotencia), `resilience` (timeout/retry/circuit/fallback), `jobs` (cola durable), `scheduler` (one-shot/interval/cron), `workflows` (DAG + HITL) |
 | **Observabilidad** | `observability`, `audit` (normal + tamper-evident), `doctor`, `recovery` |
 | **Extensibilidad** | `tools`, `skills`, `capabilities` |
 | **Interfaces** | `api` (node:http puro), `cli` (albra-node) |
 
-Ver [docs/PHASES.md](docs/PHASES.md) para el roadmap (fase 2: workflows/jobs/scheduler/plugins/
-**bridge CRM con el pipeline HMAC**; fase 3: MCP/A2A/handoff/multimodal/files).
+Ver [docs/PHASES.md](docs/PHASES.md) para el roadmap (fase 2: motor durable + plugins/reasoning/
+**bridge CRM con el pipeline HMAC**; fase 3: MCP/A2A/handoff/multimodal/files) y
+[docs/DURABLE_EXECUTION.md](docs/DURABLE_EXECUTION.md) para el motor de ejecución durable.
 
 ---
 
@@ -55,9 +56,9 @@ cd AGENTE-GENERAL-NODEJS
 npm install
 
 npm run birth            # birth contract: la semilla nace sin credenciales
-npm run parity           # 79/79 entradas de ADN verificadas
+npm run parity           # 98/98 entradas de ADN verificadas
 npm run contamination    # pureza de dominio (is_clean=true)
-npm test                 # suite Vitest completa
+npm test                 # suite Vitest completa (282 tests)
 npm run clean-room       # protocolo completo (7 gates)
 ```
 

@@ -89,18 +89,52 @@ Verificación fase 2: 26 tests nuevos (22 pipeline + 4 cross-repo con el
 proceso real y secreto compartido); clean-room 7/7; parity 79/79;
 contamination clean. Ver [CRM_BRIDGE_PLAN.md](CRM_BRIDGE_PLAN.md).
 
-### 2.2 Motor de ejecución durable (PENDING)
+### 2.2 Motor de ejecución durable (IMPLEMENTADO — tronco durable)
 
-- **Dispatch ledger SQLite**: `prepare_dispatch` / `claim_dispatch` /
-  complete / uncertain-outcome (atomicidad entre procesos del mismo host).
-- Workflows: `WorkflowGraph` (DAG con NODE/EDGE/CONDITION/INTERRUPT/RETRY/
-  FALLBACK, detección de ciclos por Kahn, pause/resume con approval_id).
-- Jobs: cola en memoria + `SQLiteJobQueue` + history.
-- Scheduler: `OneShotTrigger`, `IntervalTrigger`, `CronTrigger`.
-- Skills lifecycle/evolution + Plugins (manifest/loader/validator).
-- Approvals: suspended store.
-- Reasoning engine + planner + prompt manager (templates).
-- Memory: decision_store + consolidación avanzada.
+Espejo Node de los paquetes `jobs/`, `scheduler/`, `workflows/` y de la
+suspensión HITL durable del original Python. Detalle completo en
+[DURABLE_EXECUTION.md](DURABLE_EXECUTION.md).
+
+- **Dispatch ledger SQLite** (`approvals/sqlite_store.ts`): `prepare_dispatch` /
+  `claim_dispatch` / `complete_dispatch` / `fail_dispatch` con BEGIN IMMEDIATE
+  y UPDATEs condicionales — slot único por `call_id`, binding verificado
+  (columna `call_id` añadida a `ApprovalRequest` con migración aditiva para
+  bases legacy), outcome `uncertain` deliberadamente NO reintentable
+  (atomicidad entre procesos del mismo host).
+- **Jobs** (`jobs/`): `Job` + ciclo de vida, `InMemoryJobQueue` FIFO,
+  `SQLiteJobQueue` durable (jobs + job_queue_order), `JobHistory` in-memory +
+  SQLite append-only, `JobManager` con handlers por tipo, timeout duro,
+  backoff exponencial, cancelación y drain.
+- **Scheduler** (`scheduler/`): `OneShotTrigger` / `IntervalTrigger` /
+  `CronTrigger` (parser mínimo de 5 campos SIN dependencias; dow semántica
+  Python 0=lunes..6=domingo), `ScheduledTask`, `Scheduler` universal con
+  tick/start/stop; los errores de dispatch jamás rompen el loop.
+- **Workflows** (`workflows/`): `WorkflowGraph` (DAG + Kahn + `WorkflowCycleError`
+  en build, edges explícitos + dependencias implícitas), `WorkflowState` (7
+  estados con pausa HITL), `WorkflowExecutor` (retry/timeout, FALLBACK vía
+  sucesor `fallback:`, CONDITION `output_eq`, INTERRUPT HITL + resume),
+  `WorkflowEngine` (fachada run/resume con `ExecutionTrace`),
+  `WorkflowRegistry` (compilación perezosa).
+- **Approvals suspendidos** (`approvals/suspension.ts` + 
+  `approvals/suspended_sqlite_store.ts`): binding inmutable con
+  `canonical_arguments_sha256` (JSON estricto ordenado), coordinador
+  in-process + coordinador SQLite multi-instancia (BEGIN IMMEDIATE, claim
+  at-most-once, `wait_for_decision` por polling, outcomes observacionales).
+
+Verificación: +85 tests (27 jobs / 20 scheduler / 21 workflows / 8 ledger /
+17 suspensión) — suite total 282 verdes; ADN crecido a 98 entradas
+(DNA-080..DNA-098) verificadas 98/98; contaminación clean (104 archivos);
+clean-room 7/7.
+
+### 2.3 Restante de fase 2 (PENDING — siguiente tramo)
+
+- Skills lifecycle/evolution + Plugins (manifest/loader/validator) — espejo
+  de `skills/lifecycle.py`, `skills/evolution.py`, `plugins/`.
+- Reasoning engine + planner + prompt manager (templates) — espejo de
+  `reasoning/`.
+- Memory: decision_store + consolidación avanzada — espejo de
+  `memory/decision_store.py`, `memory/consolidation.py`.
+- Learning/feedback (store + proposals) — espejo de `learning/`, `feedback/`.
 
 ## 🔮 Fase 3 — Integración y ecosistema
 
