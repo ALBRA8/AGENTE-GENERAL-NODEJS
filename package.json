@@ -1,0 +1,44 @@
+{
+  "name": "albra-seed-node",
+  "version": "1.0.0",
+  "description": "ALBRA AGENT SEED NODE V1.0 — ADN universal para el ecosistema de agentes ALBRA (gemelo Node.js de AGENTE-GENERAL)",
+  "type": "module",
+  "license": "MIT",
+  "author": "ALBRA",
+  "keywords": [
+    "albra",
+    "agent",
+    "seed",
+    "llm",
+    "framework",
+    "ai",
+    "nodejs"
+  ],
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "bin": {
+    "albra-node": "./bin/albra-node.mjs"
+  },
+  "scripts": {
+    "dev": "node --experimental-strip-types src/albra_seed/api/serve.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "birth": "node --experimental-strip-types scripts/birth_check.ts",
+    "parity": "node --experimental-strip-types scripts/parity_check.ts",
+    "audit:matrix": "node --experimental-strip-types scripts/audit_matrix.ts",
+    "contamination": "node --experimental-strip-types scripts/contamination_scan.ts",
+    "clean-room": "node --experimental-strip-types scripts/clean_room_verify.ts",
+    "cli": "node --experimental-strip-types src/albra_seed/cli/cli.ts"
+  },
+  "dependencies": {
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}

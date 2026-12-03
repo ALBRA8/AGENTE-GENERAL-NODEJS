@@ -1,0 +1,124 @@
+/**
+ * DNA_ENTRIES — el ADN universal de la semilla Node (fase 1).
+ *
+ * Espejo de `albra_seed/parity/dna.py`. Cada entrada declara un símbolo
+ * RUNTIME (clase/función/const) que la semilla GARANTIZA. `parity_check`
+ * verifica que todos existan: si falta uno, la semilla no es pura.
+ *
+ * Tipos/interfaces NO entran al ADN: se borran en runtime y no son
+ * verificables dinámicamente (honestidad del alcance).
+ */
+
+export interface DnaEntry {
+  id: string;
+  pillar: string;
+  component: string;
+  symbol: string;
+  kind: "class" | "function" | "const";
+  module: string;
+  requirement: string;
+}
+
+export const DNA_ENTRIES: DnaEntry[] = [
+  // ---- NÚCLEO TÉCNICO (core + config) ----
+  { id: "DNA-001", pillar: "core", component: "constants", symbol: "SEED_VERSION", kind: "const", module: "core/constants.ts", requirement: "la semilla conoce su propia versión de ADN" },
+  { id: "DNA-002", pillar: "core", component: "constants", symbol: "REQUIRED_FOR_READINESS", kind: "const", module: "core/constants.ts", requirement: "readiness mínima = provider_router" },
+  { id: "DNA-003", pillar: "core", component: "constants", symbol: "MEMORY_ISOLATION_KEY_ORDER", kind: "const", module: "core/constants.ts", requirement: "org_id PRIMERO en la clave de aislamiento (T9)" },
+  { id: "DNA-004", pillar: "core", component: "errors", symbol: "SeedError", kind: "class", module: "core/errors.ts", requirement: "errores tipados con code estable" },
+  { id: "DNA-005", pillar: "core", component: "errors", symbol: "PermissionDeniedError", kind: "class", module: "core/errors.ts", requirement: "denegación de permisos cross-org/RBAC" },
+  { id: "DNA-006", pillar: "core", component: "errors", symbol: "FirewallDeniedError", kind: "class", module: "core/errors.ts", requirement: "denegación del ActionFirewall" },
+  { id: "DNA-007", pillar: "core", component: "errors", symbol: "ApprovalRequiredError", kind: "class", module: "core/errors.ts", requirement: "señal HITL con approval_id" },
+  { id: "DNA-008", pillar: "core", component: "identity", symbol: "create_default_identity", kind: "function", module: "core/identity.ts", requirement: "identidad semilla sin dominio" },
+  { id: "DNA-009", pillar: "core", component: "config", symbol: "SeedConfig", kind: "class", module: "core/config.ts", requirement: "config CORE_ONLY desde env" },
+  { id: "DNA-010", pillar: "core", component: "base", symbol: "BaseComponent", kind: "class", module: "core/base.ts", requirement: "contrato de componentes del runtime" },
+  { id: "DNA-011", pillar: "config", component: "loader", symbol: "load_env_file", kind: "function", module: "config/loader.ts", requirement: "carga .env sin dependencias" },
+  { id: "DNA-012", pillar: "config", component: "validator", symbol: "ConfigValidator", kind: "class", module: "config/validator.ts", requirement: "validación con warnings honestos" },
+  { id: "DNA-013", pillar: "config", component: "manager", symbol: "ConfigManager", kind: "class", module: "config/manager.ts", requirement: "fachada de config redactada" },
+
+  // ---- COGNITIVO ----
+  { id: "DNA-014", pillar: "cognitive", component: "context", symbol: "CorrelationTracker", kind: "class", module: "context/correlation.ts", requirement: "correlación vía AsyncLocalStorage" },
+  { id: "DNA-015", pillar: "cognitive", component: "context", symbol: "ContextManager", kind: "class", module: "context/manager.ts", requirement: "RunContext con ids de correlación" },
+  { id: "DNA-016", pillar: "cognitive", component: "contracts", symbol: "Contract", kind: "class", module: "contracts/base.ts", requirement: "validación Zod en fronteras" },
+  { id: "DNA-017", pillar: "cognitive", component: "contracts", symbol: "ContractRegistry", kind: "class", module: "contracts/registry.ts", requirement: "registro central de contratos" },
+  { id: "DNA-018", pillar: "cognitive", component: "providers", symbol: "MockProvider", kind: "class", module: "providers/mock.ts", requirement: "provider del birth, eco determinista" },
+  { id: "DNA-019", pillar: "cognitive", component: "providers", symbol: "ProviderRegistry", kind: "class", module: "providers/registry.ts", requirement: "Mock ineliminable (CORE_ONLY safe)" },
+  { id: "DNA-020", pillar: "cognitive", component: "providers", symbol: "ProviderRouter", kind: "class", module: "providers/router.ts", requirement: "cadena de fallback termina en Mock" },
+  { id: "DNA-021", pillar: "cognitive", component: "providers", symbol: "OpenAICompatibleProvider", kind: "class", module: "providers/openai.ts", requirement: "proveedor externo perezoso via fetch" },
+
+  // ---- MEMORIA Y CONOCIMIENTO ----
+  { id: "DNA-022", pillar: "memory", component: "isolator", symbol: "MemoryIsolator", kind: "class", module: "memory/isolator.ts", requirement: "validación D-014 en cada operación" },
+  { id: "DNA-023", pillar: "memory", component: "store", symbol: "InMemoryMemoryStore", kind: "class", module: "memory/inmemory_store.ts", requirement: "store volátil del birth" },
+  { id: "DNA-024", pillar: "memory", component: "store", symbol: "SQLiteMemoryStore", kind: "class", module: "memory/sqlite_store.ts", requirement: "store durable node:sqlite org-scoped" },
+  { id: "DNA-025", pillar: "memory", component: "provenance", symbol: "MemoryProvenance", kind: "class", module: "memory/provenance.ts", requirement: "regla FACT unificada (BLOQ-MEM)" },
+  { id: "DNA-026", pillar: "memory", component: "manager", symbol: "MemoryManager", kind: "class", module: "memory/manager.ts", requirement: "fachada de memoria aislada" },
+  { id: "DNA-027", pillar: "memory", component: "retriever", symbol: "MemoryRetriever", kind: "class", module: "memory/retriever.ts", requirement: "recall con límites y redacción" },
+  { id: "DNA-028", pillar: "memory", component: "lifecycle", symbol: "MemoryLifecycle", kind: "class", module: "memory/lifecycle.ts", requirement: "limpieza de memoria de trabajo org-scoped" },
+  { id: "DNA-029", pillar: "memory", component: "evidence", symbol: "EvidenceManager", kind: "class", module: "evidence/manager.ts", requirement: "UNKNOWN jamás promueve a FACT" },
+  { id: "DNA-030", pillar: "memory", component: "provenance", symbol: "ProvenanceTracker", kind: "class", module: "provenance/chain.ts", requirement: "linaje encadenado verificable" },
+
+  // ---- SEGURIDAD ----
+  { id: "DNA-031", pillar: "security", component: "firewall", symbol: "ActionFirewall", kind: "class", module: "firewall/firewall.ts", requirement: "DEFAULT DENY en orden invariante" },
+  { id: "DNA-032", pillar: "security", component: "firewall", symbol: "KillSwitch", kind: "class", module: "firewall/kill_switch.ts", requirement: "bloqueo global de emergencia" },
+  { id: "DNA-033", pillar: "security", component: "firewall", symbol: "RateLimiter", kind: "class", module: "firewall/rate_limit.ts", requirement: "ventana fija por clave" },
+  { id: "DNA-034", pillar: "security", component: "firewall", symbol: "CooldownManager", kind: "class", module: "firewall/cooldown.ts", requirement: "cooldown por acción" },
+  { id: "DNA-035", pillar: "security", component: "policy", symbol: "PolicyEngine", kind: "class", module: "policy/engine.ts", requirement: "deny > allow(+permiso/hitl) > default deny" },
+  { id: "DNA-036", pillar: "security", component: "autonomy", symbol: "AutonomyLevel", kind: "const", module: "autonomy/levels.ts", requirement: "niveles L0..L5 congelados" },
+  { id: "DNA-037", pillar: "security", component: "autonomy", symbol: "AutonomyMatrix", kind: "class", module: "autonomy/matrix.ts", requirement: "nivel requerido por acción/riesgo" },
+  { id: "DNA-038", pillar: "security", component: "autonomy", symbol: "AutonomyProfile", kind: "class", module: "autonomy/profile.ts", requirement: "nivel + permisos del agente" },
+  { id: "DNA-039", pillar: "security", component: "autonomy", symbol: "AutonomyManager", kind: "class", module: "autonomy/manager.ts", requirement: "autonomía Y permiso (jamás una sola)" },
+  { id: "DNA-040", pillar: "security", component: "auth", symbol: "DevTokenAuthenticator", kind: "class", module: "security/auth.ts", requirement: "bearer dev con timing-safe compare" },
+  { id: "DNA-041", pillar: "security", component: "auth", symbol: "NoopAuthenticator", kind: "class", module: "security/auth.ts", requirement: "jamás autentica (fail-closed honesto)" },
+  { id: "DNA-042", pillar: "security", component: "roles", symbol: "has_permission", kind: "function", module: "security/roles.ts", requirement: "RBAC roles + grants directos" },
+  { id: "DNA-043", pillar: "security", component: "secrets", symbol: "SecretsManager", kind: "class", module: "security/secrets.ts", requirement: "secretos de env jamás en claro" },
+  { id: "DNA-044", pillar: "security", component: "audit_acl", symbol: "can_read_audit", kind: "function", module: "security/audit_acl.ts", requirement: "lectura de auditoría con audit:read" },
+  { id: "DNA-045", pillar: "security", component: "approvals", symbol: "ApprovalEngine", kind: "class", module: "approvals/engine.ts", requirement: "HITL request/decide/wait" },
+  { id: "DNA-046", pillar: "security", component: "approvals", symbol: "SQLiteApprovalStore", kind: "class", module: "approvals/sqlite_store.ts", requirement: "HITL durable con schema_version" },
+
+  // ---- EJECUCIÓN ----
+  { id: "DNA-047", pillar: "execution", component: "trace", symbol: "ExecutionTrace", kind: "class", module: "execution/trace.ts", requirement: "traza paso a paso" },
+  { id: "DNA-048", pillar: "execution", component: "idempotency", symbol: "IdempotencyManager", kind: "class", module: "execution/idempotency.ts", requirement: "replay jamás re-ejecuta efectos" },
+  { id: "DNA-049", pillar: "execution", component: "runner", symbol: "ExecutionRunner", kind: "class", module: "execution/runner.ts", requirement: "orquestación con traza + auditoría" },
+  { id: "DNA-050", pillar: "execution", component: "resilience", symbol: "with_timeout", kind: "function", module: "resilience/index.ts", requirement: "timeout duro por fase" },
+  { id: "DNA-051", pillar: "execution", component: "resilience", symbol: "RetryExecutor", kind: "class", module: "resilience/index.ts", requirement: "reintentos sin tocar errores de seguridad" },
+  { id: "DNA-052", pillar: "execution", component: "resilience", symbol: "CircuitBreaker", kind: "class", module: "resilience/index.ts", requirement: "closed/open/half_open" },
+  { id: "DNA-053", pillar: "execution", component: "resilience", symbol: "run_fallback_chain", kind: "function", module: "resilience/index.ts", requirement: "cadena de fallbacks" },
+  { id: "DNA-054", pillar: "execution", component: "resilience", symbol: "GracefulDegradation", kind: "class", module: "resilience/index.ts", requirement: "degradación elegante registrada" },
+
+  // ---- OBSERVABILIDAD ----
+  { id: "DNA-055", pillar: "observability", component: "logger", symbol: "StructuredLogger", kind: "class", module: "observability/logger.ts", requirement: "JSON con redacción de secretos" },
+  { id: "DNA-056", pillar: "observability", component: "metrics", symbol: "MetricsRegistry", kind: "class", module: "observability/metrics.ts", requirement: "contadores/gauges/timers" },
+  { id: "DNA-057", pillar: "observability", component: "audit", symbol: "AuditLog", kind: "class", module: "audit/normal.ts", requirement: "auditoría normal append-only" },
+  { id: "DNA-058", pillar: "observability", component: "audit", symbol: "TamperEvidentAuditLog", kind: "class", module: "audit/tamper_evident.ts", requirement: "cadena hash prev_hash+content_hash" },
+  { id: "DNA-059", pillar: "observability", component: "audit", symbol: "ChainVerifier", kind: "class", module: "audit/verifier.ts", requirement: "detecta el primer eslabón roto" },
+  { id: "DNA-060", pillar: "observability", component: "doctor", symbol: "Doctor", kind: "class", module: "doctor/doctor.ts", requirement: "NUNCA HEALTHY+IMPLEMENTED sin sondeo" },
+  { id: "DNA-061", pillar: "observability", component: "recovery", symbol: "RecoveryManager", kind: "class", module: "recovery/manager.ts", requirement: "SECURITY/UNKNOWN jamás auto-recupera" },
+
+  // ---- EXTENSIBILIDAD ----
+  { id: "DNA-062", pillar: "extensibility", component: "tools", symbol: "ToolRegistry", kind: "class", module: "tools/registry.ts", requirement: "registro validado de tools" },
+  { id: "DNA-063", pillar: "extensibility", component: "tools", symbol: "ToolExecutor", kind: "class", module: "tools/executor.ts", requirement: "policy + dry-run + auditoría" },
+  { id: "DNA-064", pillar: "extensibility", component: "tools", symbol: "DryRunExecutor", kind: "class", module: "tools/dry_run.ts", requirement: "simulación sin efectos" },
+  { id: "DNA-065", pillar: "extensibility", component: "tools", symbol: "register_infra_tools", kind: "function", module: "tools/infra_tools.ts", requirement: "echo/noop/timestamp/status/health" },
+  { id: "DNA-066", pillar: "extensibility", component: "skills", symbol: "SkillRegistry", kind: "class", module: "skills/registry.ts", requirement: "skills validadas estructuralmente" },
+  { id: "DNA-067", pillar: "extensibility", component: "capabilities", symbol: "CapabilityRegistry", kind: "class", module: "capabilities/registry.ts", requirement: "capacidades declaradas" },
+
+  // ---- INTERFACES ----
+  { id: "DNA-068", pillar: "interfaces", component: "api", symbol: "create_api_server", kind: "function", module: "api/server.ts", requirement: "node:http puro con envelope D-013" },
+  { id: "DNA-069", pillar: "interfaces", component: "api", symbol: "start_api_server", kind: "function", module: "api/server.ts", requirement: "arranque/parada con puerto real" },
+  { id: "DNA-070", pillar: "interfaces", component: "api", symbol: "read_raw_body", kind: "function", module: "api/http_utils.ts", requirement: "bytes crudos antes de parsear (HMAC fase 2)" },
+  { id: "DNA-071", pillar: "interfaces", component: "api", symbol: "Router", kind: "class", module: "api/router.ts", requirement: "ruteo mínimo con :params" },
+  { id: "DNA-072", pillar: "interfaces", component: "cli", symbol: "main", kind: "function", module: "cli/cli.ts", requirement: "albra-node <comando>" },
+
+  // ---- RUNTIME ----
+  { id: "DNA-073", pillar: "runtime", component: "runtime", symbol: "Runtime", kind: "class", module: "runtime/runtime.ts", requirement: "slots + startup + birth + shutdown" },
+  { id: "DNA-074", pillar: "runtime", component: "runtime", symbol: "Agent", kind: "class", module: "runtime/agent.ts", requirement: "fachada del agente (primacía de provider)" },
+  { id: "DNA-075", pillar: "runtime", component: "runtime", symbol: "AgentLoop", kind: "class", module: "runtime/loop.ts", requirement: "loop universal 10 fases con HITL" },
+  { id: "DNA-076", pillar: "runtime", component: "runtime", symbol: "LifecycleManager", kind: "class", module: "runtime/lifecycle.ts", requirement: "transiciones validadas sin silencios" },
+
+  // ---- PARIDAD / PUREZA ----
+  { id: "DNA-077", pillar: "parity", component: "parity", symbol: "DNA_ENTRIES", kind: "const", module: "parity/dna.ts", requirement: "el ADN se conoce a sí mismo" },
+  { id: "DNA-078", pillar: "parity", component: "parity", symbol: "ParityChecker", kind: "class", module: "parity/checker.ts", requirement: "verificación 1:1 del ADN" },
+  { id: "DNA-079", pillar: "parity", component: "contamination", symbol: "scan_directory", kind: "function", module: "contamination/scanner.ts", requirement: "pureza de dominio de la semilla" },
+];
+
+/** Total de entradas — se valida en tests genéticos y en parity_check. */
+export const DNA_TOTAL = DNA_ENTRIES.length;

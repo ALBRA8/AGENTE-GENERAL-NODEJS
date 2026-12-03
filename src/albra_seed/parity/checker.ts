@@ -1,0 +1,234 @@
+/**
+ * ParityChecker — verificación genética 1:1 del ADN.
+ *
+ * Cada entrada del ADN se verifica contra el símbolo REAL exportado por su
+ * módulo (imports estáticos: deterministas tanto en Node como en Vitest).
+ * is_pure_seed = true sólo si TODAS las entradas verifican.
+ */
+
+import * as core_constants from "../core/constants.ts";
+import * as core_errors from "../core/errors.ts";
+import * as core_identity from "../core/identity.ts";
+import * as core_config from "../core/config.ts";
+import * as core_base from "../core/base.ts";
+import * as config_loader from "../config/loader.ts";
+import * as config_validator from "../config/validator.ts";
+import * as config_manager from "../config/manager.ts";
+import * as context_correlation from "../context/correlation.ts";
+import * as context_manager from "../context/manager.ts";
+import * as contracts_base from "../contracts/base.ts";
+import * as contracts_registry from "../contracts/registry.ts";
+import * as providers_mock from "../providers/mock.ts";
+import * as providers_registry from "../providers/registry.ts";
+import * as providers_router from "../providers/router.ts";
+import * as providers_openai from "../providers/openai.ts";
+import * as evidence_manager from "../evidence/manager.ts";
+import * as provenance_chain from "../provenance/chain.ts";
+import * as memory_isolator from "../memory/isolator.ts";
+import * as memory_inmemory from "../memory/inmemory_store.ts";
+import * as memory_sqlite from "../memory/sqlite_store.ts";
+import * as memory_provenance from "../memory/provenance.ts";
+import * as memory_manager from "../memory/manager.ts";
+import * as memory_retriever from "../memory/retriever.ts";
+import * as memory_lifecycle from "../memory/lifecycle.ts";
+import * as audit_normal from "../audit/normal.ts";
+import * as audit_tamper from "../audit/tamper_evident.ts";
+import * as audit_verifier from "../audit/verifier.ts";
+import * as firewall_firewall from "../firewall/firewall.ts";
+import * as firewall_kill_switch from "../firewall/kill_switch.ts";
+import * as firewall_rate_limit from "../firewall/rate_limit.ts";
+import * as firewall_cooldown from "../firewall/cooldown.ts";
+import * as policy_engine from "../policy/engine.ts";
+import * as policy_rules from "../policy/rules.ts";
+import * as autonomy_levels from "../autonomy/levels.ts";
+import * as autonomy_matrix from "../autonomy/matrix.ts";
+import * as autonomy_profile from "../autonomy/profile.ts";
+import * as autonomy_manager from "../autonomy/manager.ts";
+import * as approvals_engine from "../approvals/engine.ts";
+import * as approvals_sqlite from "../approvals/sqlite_store.ts";
+import * as approvals_request from "../approvals/request.ts";
+import * as approvals_escalation from "../approvals/escalation.ts";
+import * as approvals_evidence from "../approvals/evidence.ts";
+import * as approvals_memory_store from "../approvals/memory_store.ts";
+import * as security_auth from "../security/auth.ts";
+import * as security_roles from "../security/roles.ts";
+import * as security_secrets from "../security/secrets.ts";
+import * as security_audit_acl from "../security/audit_acl.ts";
+import * as execution_trace from "../execution/trace.ts";
+import * as execution_idempotency from "../execution/idempotency.ts";
+import * as execution_runner from "../execution/runner.ts";
+import * as execution_replay from "../execution/replay.ts";
+import * as resilience from "../resilience/index.ts";
+import * as tools_registry from "../tools/registry.ts";
+import * as tools_executor from "../tools/executor.ts";
+import * as tools_dry_run from "../tools/dry_run.ts";
+import * as tools_infra from "../tools/infra_tools.ts";
+import * as skills_registry from "../skills/registry.ts";
+import * as capabilities_registry from "../capabilities/registry.ts";
+import * as observability_logger from "../observability/logger.ts";
+import * as observability_metrics from "../observability/metrics.ts";
+import * as observability_health from "../observability/health.ts";
+import * as observability_tracer from "../observability/tracer.ts";
+import * as recovery_manager from "../recovery/manager.ts";
+import * as doctor_doctor from "../doctor/doctor.ts";
+import * as api_http_utils from "../api/http_utils.ts";
+import * as api_router from "../api/router.ts";
+import * as api_server from "../api/server.ts";
+import * as cli_cli from "../cli/cli.ts";
+import * as cli_formatter from "../cli/formatter.ts";
+import * as runtime_runtime from "../runtime/runtime.ts";
+import * as runtime_agent from "../runtime/agent.ts";
+import * as runtime_loop from "../runtime/loop.ts";
+import * as runtime_lifecycle from "../runtime/lifecycle.ts";
+import * as contamination_scanner from "../contamination/scanner.ts";
+import * as parity_dna from "./dna.ts";
+
+/** Registro de namespaces por módulo (clave = campo `module` del ADN). */
+export const MODULES: Record<string, Record<string, unknown>> = {
+  "core/constants.ts": core_constants,
+  "core/errors.ts": core_errors,
+  "core/identity.ts": core_identity,
+  "core/config.ts": core_config,
+  "core/base.ts": core_base,
+  "config/loader.ts": config_loader,
+  "config/validator.ts": config_validator,
+  "config/manager.ts": config_manager,
+  "context/correlation.ts": context_correlation,
+  "context/manager.ts": context_manager,
+  "contracts/base.ts": contracts_base,
+  "contracts/registry.ts": contracts_registry,
+  "providers/mock.ts": providers_mock,
+  "providers/registry.ts": providers_registry,
+  "providers/router.ts": providers_router,
+  "providers/openai.ts": providers_openai,
+  "evidence/manager.ts": evidence_manager,
+  "provenance/chain.ts": provenance_chain,
+  "memory/isolator.ts": memory_isolator,
+  "memory/inmemory_store.ts": memory_inmemory,
+  "memory/sqlite_store.ts": memory_sqlite,
+  "memory/provenance.ts": memory_provenance,
+  "memory/manager.ts": memory_manager,
+  "memory/retriever.ts": memory_retriever,
+  "memory/lifecycle.ts": memory_lifecycle,
+  "audit/normal.ts": audit_normal,
+  "audit/tamper_evident.ts": audit_tamper,
+  "audit/verifier.ts": audit_verifier,
+  "firewall/firewall.ts": firewall_firewall,
+  "firewall/kill_switch.ts": firewall_kill_switch,
+  "firewall/rate_limit.ts": firewall_rate_limit,
+  "firewall/cooldown.ts": firewall_cooldown,
+  "policy/engine.ts": policy_engine,
+  "policy/rules.ts": policy_rules,
+  "autonomy/levels.ts": autonomy_levels,
+  "autonomy/matrix.ts": autonomy_matrix,
+  "autonomy/profile.ts": autonomy_profile,
+  "autonomy/manager.ts": autonomy_manager,
+  "approvals/engine.ts": approvals_engine,
+  "approvals/sqlite_store.ts": approvals_sqlite,
+  "approvals/request.ts": approvals_request,
+  "approvals/escalation.ts": approvals_escalation,
+  "approvals/evidence.ts": approvals_evidence,
+  "approvals/memory_store.ts": approvals_memory_store,
+  "security/auth.ts": security_auth,
+  "security/roles.ts": security_roles,
+  "security/secrets.ts": security_secrets,
+  "security/audit_acl.ts": security_audit_acl,
+  "execution/trace.ts": execution_trace,
+  "execution/idempotency.ts": execution_idempotency,
+  "execution/runner.ts": execution_runner,
+  "execution/replay.ts": execution_replay,
+  "resilience/index.ts": resilience,
+  "tools/registry.ts": tools_registry,
+  "tools/executor.ts": tools_executor,
+  "tools/dry_run.ts": tools_dry_run,
+  "tools/infra_tools.ts": tools_infra,
+  "skills/registry.ts": skills_registry,
+  "capabilities/registry.ts": capabilities_registry,
+  "observability/logger.ts": observability_logger,
+  "observability/metrics.ts": observability_metrics,
+  "observability/health.ts": observability_health,
+  "observability/tracer.ts": observability_tracer,
+  "recovery/manager.ts": recovery_manager,
+  "doctor/doctor.ts": doctor_doctor,
+  "api/http_utils.ts": api_http_utils,
+  "api/router.ts": api_router,
+  "api/server.ts": api_server,
+  "cli/cli.ts": cli_cli,
+  "cli/formatter.ts": cli_formatter,
+  "runtime/runtime.ts": runtime_runtime,
+  "runtime/agent.ts": runtime_agent,
+  "runtime/loop.ts": runtime_loop,
+  "runtime/lifecycle.ts": runtime_lifecycle,
+  "contamination/scanner.ts": contamination_scanner,
+  "parity/dna.ts": parity_dna,
+};
+
+export interface DnaVerification {
+  id: string;
+  symbol: string;
+  verified: boolean;
+  reason?: string;
+}
+
+export interface ParityReport {
+  total: number;
+  verified: number;
+  missing: DnaVerification[];
+  verifications: DnaVerification[];
+  is_pure_seed: boolean;
+}
+
+const EXPECTED_TYPES: Record<DnaEntryKind, string> = {
+  class: "function",
+  function: "function",
+  const: "object_or_primitive",
+};
+
+type DnaEntryKind = "class" | "function" | "const";
+
+function symbol_matches(kind: DnaEntryKind, value: unknown): boolean {
+  const t = typeof value;
+  if (kind === "class" || kind === "function") return t === "function";
+  // const: cualquier valor no-undefined (clases/objetos/primitivos).
+  return value !== undefined;
+}
+
+export class ParityChecker {
+  /** Verifica TODAS las entradas del ADN contra los módulos reales. */
+  verify_all(entries: import("./dna.ts").DnaEntry[] = parity_dna.DNA_ENTRIES): ParityReport {
+    const verifications: DnaVerification[] = [];
+    for (const entry of entries) {
+      const namespace = MODULES[entry.module];
+      if (!namespace) {
+        verifications.push({ id: entry.id, symbol: entry.symbol, verified: false, reason: `módulo no registrado: ${entry.module}` });
+        continue;
+      }
+      const value = namespace[entry.symbol];
+      const present = value !== undefined;
+      const type_ok = present ? symbol_matches(entry.kind, value) : false;
+      verifications.push(
+        present && type_ok
+          ? { id: entry.id, symbol: entry.symbol, verified: true }
+          : {
+              id: entry.id,
+              symbol: entry.symbol,
+              verified: false,
+              reason: !present
+                ? `símbolo ausente en ${entry.module}`
+                : `tipo incorrecto para ${entry.kind} (esperado ${EXPECTED_TYPES[entry.kind]})`,
+            },
+      );
+    }
+    const missing = verifications.filter((v) => !v.verified);
+    return {
+      total: entries.length,
+      verified: verifications.length - missing.length,
+      missing,
+      verifications,
+      is_pure_seed: missing.length === 0,
+    };
+  }
+}
+
+// El checker se registra a sí mismo: el ADN también lo cubre.
+MODULES["parity/checker.ts"] = { ParityChecker };

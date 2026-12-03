@@ -1,0 +1,24 @@
+# Dependencias
+node_modules/
+coverage/
+
+# Build
+dist/
+*.tsbuildinfo
+
+# Entorno y secretos — NUNCA commitear
+.env
+.env.*
+
+# Datos locales (SQLite, logs de auditoría)
+data/
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+.logs-ecosistema/
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log
