@@ -96,6 +96,29 @@ import * as runtime_agent from "../runtime/agent.ts";
 import * as runtime_loop from "../runtime/loop.ts";
 import * as runtime_lifecycle from "../runtime/lifecycle.ts";
 import * as contamination_scanner from "../contamination/scanner.ts";
+import * as skills_contract from "../skills/contract.ts";
+import * as skills_lifecycle from "../skills/lifecycle.ts";
+import * as skills_validator from "../skills/validator.ts";
+import * as skills_executor from "../skills/executor.ts";
+import * as skills_evolution from "../skills/evolution.ts";
+import * as plugins_manifest from "../plugins/manifest.ts";
+import * as plugins_validator from "../plugins/validator.ts";
+import * as plugins_loader from "../plugins/loader.ts";
+import * as plugins_manager from "../plugins/manager.ts";
+import * as reasoning_engine from "../reasoning/engine.ts";
+import * as reasoning_planner from "../reasoning/planner.ts";
+import * as reasoning_prompts from "../reasoning/prompts.ts";
+import * as reasoning_default from "../reasoning/default.ts";
+import * as memory_decisions from "../memory/decisions.ts";
+import * as memory_decision_store from "../memory/decision_store.ts";
+import * as memory_consolidation from "../memory/consolidation.ts";
+import * as learning_types from "../learning/types.ts";
+import * as learning_store from "../learning/store.ts";
+import * as learning_manager from "../learning/manager.ts";
+import * as learning_proposal from "../learning/proposal.ts";
+import * as feedback_types from "../feedback/types.ts";
+import * as feedback_store from "../feedback/store.ts";
+import * as feedback_manager from "../feedback/manager.ts";
 import * as parity_dna from "./dna.ts";
 
 /** Registro de namespaces por módulo (clave = campo `module` del ADN). */
@@ -190,6 +213,29 @@ export const MODULES: Record<string, Record<string, unknown>> = {
   "runtime/loop.ts": runtime_loop,
   "runtime/lifecycle.ts": runtime_lifecycle,
   "contamination/scanner.ts": contamination_scanner,
+  "skills/contract.ts": skills_contract,
+  "skills/lifecycle.ts": skills_lifecycle,
+  "skills/validator.ts": skills_validator,
+  "skills/executor.ts": skills_executor,
+  "skills/evolution.ts": skills_evolution,
+  "plugins/manifest.ts": plugins_manifest,
+  "plugins/validator.ts": plugins_validator,
+  "plugins/loader.ts": plugins_loader,
+  "plugins/manager.ts": plugins_manager,
+  "reasoning/engine.ts": reasoning_engine,
+  "reasoning/planner.ts": reasoning_planner,
+  "reasoning/prompts.ts": reasoning_prompts,
+  "reasoning/default.ts": reasoning_default,
+  "memory/decisions.ts": memory_decisions,
+  "memory/decision_store.ts": memory_decision_store,
+  "memory/consolidation.ts": memory_consolidation,
+  "learning/types.ts": learning_types,
+  "learning/store.ts": learning_store,
+  "learning/manager.ts": learning_manager,
+  "learning/proposal.ts": learning_proposal,
+  "feedback/types.ts": feedback_types,
+  "feedback/store.ts": feedback_store,
+  "feedback/manager.ts": feedback_manager,
   "parity/dna.ts": parity_dna,
 };
 

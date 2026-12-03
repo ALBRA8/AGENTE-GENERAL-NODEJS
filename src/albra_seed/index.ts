@@ -106,12 +106,121 @@ export type { DispatchOutcome } from "./approvals/suspended_sqlite_store.ts";
 export { ToolRegistry } from "./tools/registry.ts";
 export { ToolExecutor } from "./tools/executor.ts";
 export { register_infra_tools } from "./tools/infra_tools.ts";
-export { SkillRegistry, SkillExecutor } from "./skills/registry.ts";
+export {
+  SkillContract,
+  type SkillContractInit,
+  type SkillRiskLevel,
+} from "./skills/contract.ts";
+export {
+  SkillLifecycle,
+  InvalidTransitionError,
+  type SkillState,
+  type LifecycleEvent,
+} from "./skills/lifecycle.ts";
+export { SkillValidator, type SkillValidationResult } from "./skills/validator.ts";
+export {
+  SkillExecutor,
+  SkillNotActiveError,
+  SkillPermissionDeniedError,
+  SkillValidationError,
+  SkillTimeoutError,
+  type SkillHandler,
+  type SkillExecutionTrace,
+  type SkillToolResult,
+} from "./skills/executor.ts";
+export { SkillRegistry, type SkillRecord } from "./skills/registry.ts";
+export {
+  SkillEvolutionManager,
+  SkillEvolutionError,
+  SkillMetrics,
+  type ImprovementProposal,
+} from "./skills/evolution.ts";
+export {
+  PluginManager,
+  PluginAlreadyRegisteredError,
+  PluginValidationError,
+  type PluginRecord,
+} from "./plugins/manager.ts";
+export { PluginManifest, type PluginManifestInit } from "./plugins/manifest.ts";
+export { PluginValidator, type PluginValidationResult } from "./plugins/validator.ts";
+export { PluginLoader, type DiscoveredPlugin, type LoaderResult } from "./plugins/loader.ts";
 export { CapabilityRegistry, CapabilityResolver } from "./capabilities/registry.ts";
 
 // API / CLI
 export { create_api_server, start_api_server, install_dev_rules } from "./api/server.ts";
 export { main as cli_main } from "./cli/cli.ts";
+
+// Reasoning (espejo de reasoning/)
+export {
+  ReasoningEngine,
+  DefaultReasoningEngine,
+  Planner,
+  CANONICAL_PLAN_SKELETON,
+  PromptManager,
+  BUILTIN_TEMPLATES,
+  parse_steps,
+  type Decomposition,
+  type DecomposedStep,
+  type Plan,
+  type PlanStep,
+  type Prioritization,
+  type PriorityItem,
+  type ValidationResult,
+} from "./reasoning/index.ts";
+
+// Memory — decisiones + consolidación (espejo de memory/decision_store.py)
+export {
+  new_decision_record,
+  decision_to_memory_record,
+  decision_from_memory_record,
+  MEMORY_TYPE_DECISION,
+  type DecisionRecord,
+  type DecisionRecordInit,
+} from "./memory/decisions.ts";
+export { DecisionMemory } from "./memory/decision_store.ts";
+export {
+  ConsolidationPolicy,
+  type ConsolidationResult,
+  type ConsolidationPolicyConfig,
+} from "./memory/consolidation.ts";
+
+// Learning (espejo de learning/)
+export {
+  new_learning_proposal,
+  copy_learning_proposal,
+  LEARNING_SIGNALS,
+  PROPOSAL_STATUSES,
+  LEARNING_TARGET_COMPONENTS,
+  type LearningProposal,
+  type LearningProposalInit,
+  type LearningSignal,
+  type ProposalStatus,
+} from "./learning/types.ts";
+export {
+  InMemoryLearningStore,
+  SQLiteLearningStore,
+  type LearningStore,
+  type LearningQueryFilter,
+} from "./learning/store.ts";
+export { LearningManager, LearningError } from "./learning/manager.ts";
+export { ProposalGenerator } from "./learning/proposal.ts";
+
+// Feedback (espejo de feedback/)
+export {
+  new_feedback_record,
+  copy_feedback_record,
+  FEEDBACK_TYPES,
+  type FeedbackRecord,
+  type FeedbackRecordInit,
+  type FeedbackType,
+} from "./feedback/types.ts";
+export {
+  InMemoryFeedbackStore,
+  SQLiteFeedbackStore,
+  type FeedbackStore,
+  type FeedbackQueryFilter,
+} from "./feedback/store.ts";
+export { FeedbackManager } from "./feedback/manager.ts";
 
 // Doctor / Recovery / Observability
 export { Doctor } from "./doctor/doctor.ts";

@@ -27,7 +27,7 @@ La pureza se verifica con `npm run contamination` (escáner de dominio sobre `sr
 
 ## ✅ Qué es
 
-Una base modular, clonable y especializable con **98 entradas de ADN universal**
+Una base modular, clonable y especializable con **123 entradas de ADN universal**
 (`src/albra_seed/parity/dna.ts`) verificadas por `npm run parity`, organizadas en
 pilares + núcleo inmutable:
 
@@ -56,9 +56,9 @@ cd AGENTE-GENERAL-NODEJS
 npm install
 
 npm run birth            # birth contract: la semilla nace sin credenciales
-npm run parity           # 98/98 entradas de ADN verificadas
+npm run parity           # 123/123 entradas de ADN verificadas
 npm run contamination    # pureza de dominio (is_clean=true)
-npm test                 # suite Vitest completa (282 tests)
+npm test                 # suite Vitest completa (351 tests)
 npm run clean-room       # protocolo completo (7 gates)
 ```
 
@@ -192,7 +192,7 @@ o hardcodear proveedores externos como dependencia obligatoria.
 ## 🧪 Testing
 
 ```bash
-npm test              # 197 tests: unit + integration + golden + genetic
+npm test              # 351 tests: unit + integration + golden + genetic
 npm run typecheck     # tsc --noEmit
 npm run build         # emite dist/ (tsc + rewriteRelativeImportExtensions)
 ```
@@ -215,13 +215,13 @@ MIT — ver [LICENSE](LICENSE).
 | Aspecto | Estado |
 |---|---|
 | Versión semilla | `ALBRA_SEED_NODE_V1.0` |
-| Entradas de ADN | **79** (`src/albra_seed/parity/dna.ts`) |
-| Tests | **197** (20 archivos: unit/integration/golden/genetic) |
+| Entradas de ADN | **123** (`src/albra_seed/parity/dna.ts`) |
+| Tests | **351** (29 archivos: unit/integration/golden/genetic) |
 | Clean-room | **PASS (7/7 required)** |
-| Paridad genética | **PASS** (`is_pure_seed=true`, 79/79 ADN) |
-| Contaminación | **PASS** (`is_clean=true`, 88 archivos) |
+| Paridad genética | **PASS** (`is_pure_seed=true`, 123/123 ADN) |
+| Contaminación | **PASS** (`is_clean=true`, 127 archivos) |
 | Birth contract | **PASS** (CORE_ONLY, sin credenciales) |
-| Fase | **2.1 — bridge CRM de dispatch entregado** |
+| Fase | **2 completa — bridge CRM + durable + skills/plugins/reasoning/learning/feedback** |
 | Estado final | **`CODE_GATES_PASS — PRODUCTION_NOT_VERIFIED`** |
 
 > Registro de certificación: [docs/CERTIFICATION.md](docs/CERTIFICATION.md).

@@ -19,7 +19,7 @@ npm run clean-room
 | B | node:sqlite | spawn real: `require('node:sqlite')` en un proceso hijo |
 | C | typecheck | `tsc --noEmit` (strict, verbatimModuleSyntax) sobre todo el repo |
 | D | birth contract | Runtime real + `birth()` con SQLite temporal: loop end-to-end contra Mock, write/read de memoria, append de auditoría |
-| E | parity DNA | ParityChecker: 79/79 símbolos del ADN existen con el tipo declarado |
+| E | parity DNA | ParityChecker: 123/123 símbolos del ADN existen con el tipo declarado |
 | F | contamination | ContaminationScanner: 0 marcadores de dominio en src/albra_seed |
 | G | tests | `vitest run` completo (unit + integration + golden + genetic) |
 

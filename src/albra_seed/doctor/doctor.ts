@@ -103,7 +103,7 @@ export function builtin_checks(): DoctorCheck[] {
         return {
           status: "HEALTHY",
           implementation_status: "IMPLEMENTED",
-          detail: `${registry.names().length} skills registradas`,
+          detail: `${registry.list().length} skills registradas`,
         };
       },
     },

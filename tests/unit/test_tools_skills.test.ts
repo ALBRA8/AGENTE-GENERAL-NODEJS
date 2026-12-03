@@ -6,7 +6,11 @@ import { DryRunExecutor } from "../../src/albra_seed/tools/dry_run.ts";
 import { create_echo_tool, create_noop_tool, create_timestamp_tool, register_infra_tools, INFRA_TOOL_NAMES } from "../../src/albra_seed/tools/infra_tools.ts";
 import { PolicyEngine } from "../../src/albra_seed/policy/engine.ts";
 import { AuditLog } from "../../src/albra_seed/audit/normal.ts";
-import { SkillRegistry, SkillExecutor } from "../../src/albra_seed/skills/registry.ts";
+import { SkillContract } from "../../src/albra_seed/skills/contract.ts";
+import { SkillRegistry } from "../../src/albra_seed/skills/registry.ts";
+import { SkillLifecycle } from "../../src/albra_seed/skills/lifecycle.ts";
+import { SkillValidator } from "../../src/albra_seed/skills/validator.ts";
+import { SkillExecutor } from "../../src/albra_seed/skills/executor.ts";
 import { CapabilityRegistry, CapabilityResolver, register_seed_capabilities } from "../../src/albra_seed/capabilities/registry.ts";
 import { ValidationError, FirewallDeniedError, ContractViolationError, NotFoundError } from "../../src/albra_seed/core/errors.ts";
 import { make_runtime, cleanup_runtime } from "../helpers.ts";
@@ -89,30 +93,107 @@ describe("DryRunExecutor directo", () => {
   });
 });
 
-describe("Skills", () => {
-  it("registry valida estructura y executor corre la skill con tools", async () => {
+describe("Skills (modelo formal)", () => {
+  it("registry valida el contrato, instala y ejecuta la skill con tools", async () => {
     const registry = new SkillRegistry();
-    expect(() => registry.register({ name: "", version: "1", description: "x", required_tools: [], run: async () => 1 })).toThrow(ValidationError);
-    registry.register({
+    const bad = new SkillContract({ name: "", objective: "x" });
+    const res_bad = registry.register(bad, async () => ({}));
+    expect(res_bad.valid).toBe(false);
+    expect(() => registry.get("fantasma")).toThrow(NotFoundError);
+
+    const contract = new SkillContract({
       name: "saludo",
-      version: "1.0.0",
-      description: "saluda con echo",
-      required_tools: ["echo"],
-      async run(ctx) {
-        const result = (await ctx.tool_executor.execute({ name: "echo", input: { message: String(ctx.inputs["nombre"] ?? "?") } })) as { echoed: string };
-        return `skill dice: ${result.echoed}`;
-      },
+      objective: "saluda con echo",
+      dependencies: ["echo"],
     });
+    registry.register(contract, async (args) => ({ saludo: `hola ${String(args["nombre"] ?? "?")}` }));
+    expect(registry.list()).toEqual(["saludo"]);
+    expect(registry.is_enabled("saludo")).toBe(true);
+
     const runtime = await make_runtime();
     try {
       // La policy del runtime exige regla explícita para tools (default deny).
       (runtime.get_component("policy_engine") as PolicyEngine).add_rule({ id: "tools-skill", action: "tool.*", effect: "allow" });
-      const executor = new SkillExecutor(registry, runtime.get_component("tool_executor") as ToolExecutor);
-      const result = (await executor.execute("saludo", { nombre: "gemelo" }, make_ctx("org_a"), { principal: { subject: "skill-runner", permissions: ["*"] } })) as string;
-      expect(result).toBe("skill dice: gemelo");
+      const executor = new SkillExecutor({
+        lifecycle: registry.lifecycle_component,
+        validator: registry.validator_component,
+      });
+      const result = await executor.execute(
+        registry.get("saludo"),
+        registry.get_handler("saludo"),
+        { nombre: "gemelo" },
+        { context: make_ctx("org_a") },
+      );
+      expect(result.success).toBe(true);
+      expect((result.output as Record<string, unknown>)["saludo"]).toBe("hola gemelo");
     } finally {
       cleanup_runtime(runtime);
     }
+  });
+
+  it("lifecycle: máquina de estados con historial reproducible", () => {
+    const lc = new SkillLifecycle();
+    lc.install("s1", "1.0.0");
+    expect(lc.state("s1")).toBe("pending");
+    lc.activate("s1");
+    lc.deactivate("s1");
+    lc.activate("s1");
+    lc.deprecate("s1");
+    lc.remove("s1");
+    expect(lc.state("s1")).toBe("removed");
+    expect(lc.history_for("s1").length).toBe(6);
+    // removed es terminal
+    expect(() => lc.activate("s1")).toThrow();
+    // transición inválida
+    lc.install("s2");
+    expect(() => lc.deprecate("s2")).toThrow();
+  });
+
+  it("executor: permisos, validación de input y timeout", async () => {
+    const lc = new SkillLifecycle();
+    lc.install("s", "1.0.0");
+    lc.activate("s");
+    const executor = new SkillExecutor({ lifecycle: lc });
+
+    const contract = new SkillContract({
+      name: "s",
+      objective: "test",
+      permissions: ["secret:read"],
+      max_duration_seconds: 1,
+      input_schema: { type: "object", required: ["x"], properties: { x: { type: "string" } } },
+    });
+    const handler = async () => ({ ok: true });
+
+    // skill inactiva (pending tras install)
+    const contract2 = new SkillContract({ skill_id: "s2", name: "s2", objective: "test" });
+    lc.install("s2");
+    const r_inactive = await executor.execute(contract2, handler, {});
+    expect(r_inactive.success).toBe(false);
+    expect(r_inactive.error).toContain("not active");
+
+    // permiso faltante
+    const r_perm = await executor.execute(contract, handler, { x: "1" }, { caller_permissions: [] });
+    expect(r_perm.success).toBe(false);
+    expect(r_perm.error).toContain("permission denied");
+
+    // input inválido
+    const r_input = await executor.execute(contract, handler, { wrong: 1 }, { caller_permissions: ["secret:read"] });
+    expect(r_input.success).toBe(false);
+    expect(r_input.error).toContain("invalid input");
+
+    // timeout (handler más lento que max_duration_seconds)
+    const slow_contract = new SkillContract({
+      name: "slow",
+      objective: "test",
+      max_duration_seconds: 1,
+    });
+    const slow = async () => {
+      await new Promise((r) => setTimeout(r, 1200));
+      return {};
+    };
+    const r_timeout = await executor.execute(slow_contract, slow, {});
+    expect(r_timeout.success).toBe(false);
+    expect(r_timeout.error).toContain("timeout");
   });
 });
 

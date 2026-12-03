@@ -139,7 +139,36 @@ export const DNA_ENTRIES: DnaEntry[] = [
   { id: "DNA-096", pillar: "security", component: "suspension", symbol: "SuspendedExecutionCoordinator", kind: "class", module: "approvals/suspension.ts", requirement: "decisión/claim atómico in-process de llamadas bound" },
   { id: "DNA-097", pillar: "security", component: "suspension", symbol: "canonical_arguments_sha256", kind: "function", module: "approvals/suspension.ts", requirement: "digest determinista de argumentos (JSON estricto)" },
   { id: "DNA-098", pillar: "security", component: "suspension", symbol: "SQLiteSuspendedExecutionCoordinator", kind: "class", module: "approvals/suspended_sqlite_store.ts", requirement: "HITL durable multi-proceso; claim at-most-once" },
+  // ---- FASE 2.3: SKILLS FORMAL + PLUGINS ----
+  { id: "DNA-099", pillar: "extensibility", component: "skills", symbol: "SkillContract", kind: "class", module: "skills/contract.ts", requirement: "modelo formal de skill con schemas, permisos, tests y timeout" },
+  { id: "DNA-100", pillar: "extensibility", component: "skills", symbol: "SkillLifecycle", kind: "class", module: "skills/lifecycle.ts", requirement: "estados pending/active/inactive/deprecated/removed con historial reproducible" },
+  { id: "DNA-101", pillar: "extensibility", component: "skills", symbol: "SkillValidator", kind: "class", module: "skills/validator.ts", requirement: "validación de contratos + validación runtime de input por schema" },
+  { id: "DNA-102", pillar: "extensibility", component: "skills", symbol: "SkillExecutor", kind: "class", module: "skills/executor.ts", requirement: "ejecución con estado, permisos, validación, timeout y traza" },
+  { id: "DNA-103", pillar: "extensibility", component: "skills", symbol: "SkillEvolutionManager", kind: "class", module: "skills/evolution.ts", requirement: "métricas + propuestas de mejora con compuerta HITL (PROPOSED->APPLIED prohibido)" },
+  { id: "DNA-104", pillar: "extensibility", component: "plugins", symbol: "PluginManifest", kind: "class", module: "plugins/manifest.ts", requirement: "manifiesto formal de contribuciones sin tocar el núcleo" },
+  { id: "DNA-105", pillar: "extensibility", component: "plugins", symbol: "PluginValidator", kind: "class", module: "plugins/validator.ts", requirement: "validación de manifest + dependencias de plugins y paquetes" },
+  { id: "DNA-106", pillar: "extensibility", component: "plugins", symbol: "PluginLoader", kind: "class", module: "plugins/loader.ts", requirement: "descubrimiento por directorio de manifest.json/plugin.json" },
+  { id: "DNA-107", pillar: "extensibility", component: "plugins", symbol: "PluginManager", kind: "class", module: "plugins/manager.ts", requirement: "ciclo register/validate/enable/disable/upgrade/health_check con dependencias" },
+  // ---- FASE 2.3: REASONING ----
+  { id: "DNA-108", pillar: "reasoning", component: "engine", symbol: "ReasoningEngine", kind: "class", module: "reasoning/engine.ts", requirement: "base abstracta: decompose/plan/prioritize/validate sin dominio" },
+  { id: "DNA-109", pillar: "reasoning", component: "planner", symbol: "Planner", kind: "class", module: "reasoning/planner.ts", requirement: "plan canónico con orden topológico y rotura de ciclos" },
+  { id: "DNA-110", pillar: "reasoning", component: "prompts", symbol: "PromptManager", kind: "class", module: "reasoning/prompts.ts", requirement: "plantillas $var con builtins protegidos (override explícito)" },
+  { id: "DNA-111", pillar: "reasoning", component: "default", symbol: "DefaultReasoningEngine", kind: "class", module: "reasoning/default.ts", requirement: "LLM opcional con fallback determinista; nunca fabrica steps" },
+  // ---- FASE 2.3: MEMORIA DE DECISIONES + CONSOLIDACIÓN ----
+  { id: "DNA-112", pillar: "memory", component: "decisions", symbol: "new_decision_record", kind: "function", module: "memory/decisions.ts", requirement: "DecisionRecord estructurado; decision_id == record id" },
+  { id: "DNA-113", pillar: "memory", component: "decision_store", symbol: "DecisionMemory", kind: "class", module: "memory/decision_store.ts", requirement: "adaptador fino sobre MemoryStore con aislamiento org (T9)" },
+  { id: "DNA-114", pillar: "memory", component: "consolidation", symbol: "ConsolidationPolicy", kind: "class", module: "memory/consolidation.ts", requirement: "promoción episodic->semantic por confianza; NUNCA promueve a FACT" },
+  // ---- FASE 2.3: LEARNING ----
+  { id: "DNA-115", pillar: "learning", component: "types", symbol: "new_learning_proposal", kind: "function", module: "learning/types.ts", requirement: "propuesta universal prefijo learn_ con señal + target_component" },
+  { id: "DNA-116", pillar: "learning", component: "store", symbol: "InMemoryLearningStore", kind: "class", module: "learning/store.ts", requirement: "tienda en memoria con upsert, query y update parcial" },
+  { id: "DNA-117", pillar: "learning", component: "store", symbol: "SQLiteLearningStore", kind: "class", module: "learning/store.ts", requirement: "tienda durable node:sqlite con índices por agent/status/target" },
+  { id: "DNA-118", pillar: "learning", component: "manager", symbol: "LearningManager", kind: "class", module: "learning/manager.ts", requirement: "ciclo HITL completo; apply() sólo marca, jamás auto-modifica" },
+  { id: "DNA-119", pillar: "learning", component: "proposal", symbol: "ProposalGenerator", kind: "class", module: "learning/proposal.ts", requirement: "sensor: feedback>=3, outcome negativo y trazas con error" },
+  // ---- FASE 2.3: FEEDBACK ----
+  { id: "DNA-120", pillar: "feedback", component: "types", symbol: "new_feedback_record", kind: "function", module: "feedback/types.ts", requirement: "registro universal prefijo fb_ con 6 tipos agnósticos" },
+  { id: "DNA-121", pillar: "feedback", component: "store", symbol: "InMemoryFeedbackStore", kind: "class", module: "feedback/store.ts", requirement: "tienda en memoria append-mostly con upsert" },
+  { id: "DNA-122", pillar: "feedback", component: "store", symbol: "SQLiteFeedbackStore", kind: "class", module: "feedback/store.ts", requirement: "tienda durable node:sqlite con índices por agent/exec/type" },
+  { id: "DNA-123", pillar: "feedback", component: "manager", symbol: "FeedbackManager", kind: "class", module: "feedback/manager.ts", requirement: "fachada con auto-correlación + provenance best-effort + summary" },
 ];
-
 /** Total de entradas — se valida en tests genéticos y en parity_check. */
 export const DNA_TOTAL = DNA_ENTRIES.length;

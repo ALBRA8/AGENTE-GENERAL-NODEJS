@@ -126,17 +126,70 @@ Verificación: +85 tests (27 jobs / 20 scheduler / 21 workflows / 8 ledger /
 (DNA-080..DNA-098) verificadas 98/98; contaminación clean (104 archivos);
 clean-room 7/7.
 
-### 2.3 Restante de fase 2 (PENDING — siguiente tramo)
+### 2.3 Skills formales + Plugins + Reasoning + Decisiones + Learning/Feedback (IMPLEMENTADO)
 
-- Skills lifecycle/evolution + Plugins (manifest/loader/validator) — espejo
-  de `skills/lifecycle.py`, `skills/evolution.py`, `plugins/`.
-- Reasoning engine + planner + prompt manager (templates) — espejo de
-  `reasoning/`.
-- Memory: decision_store + consolidación avanzada — espejo de
-  `memory/decision_store.py`, `memory/consolidation.py`.
-- Learning/feedback (store + proposals) — espejo de `learning/`, `feedback/`.
+Espejo Node de `skills/` (modelo formal), `plugins/`, `reasoning/`,
+`memory/decision_store.py` + `memory/consolidation.py` + `memory/decisions.py`,
+`learning/` y `feedback/`. Detalle completo en
+[LEARNING_FEEDBACK.md](LEARNING_FEEDBACK.md).
+
+- **Skills formal** (`skills/`): `contract.ts` (SkillContract con schemas
+  JSON, permisos, tests, acceptance criteria, timeout, idempotencia),
+  `lifecycle.ts` (pending/active/inactive/deprecated/removed con historial
+  reproducible y transiciones válidas), `validator.ts` (validación de
+  contrato + validación runtime de input por schema),
+  `executor.ts` (estado → permisos → validación → timeout duro → traza →
+  evidencia → métricas), `registry.ts` (registro contrato+handler, enable/
+  disable, upgrade_version, snapshot), `evolution.ts` (SkillMetrics +
+  ImprovementProposal + SkillEvolutionManager con compuerta HITL:
+  PROPOSED → APPLIED prohibido; apply() nunca toca código de handler).
+- **Plugins** (`plugins/`): `manifest.ts` (PluginManifest formal con
+  dependencias de plugins/paquetes, entry points y contribuciones),
+  `validator.ts` (campos, contribuciones, dependencias resolubles, entry
+  points verificables con statSync real), `loader.ts` (descubrimiento por
+  directorio de `manifest.json`/`plugin.json`, subdirectorios, placeholders
+  en error de parseo), `manager.ts` (register/validate/enable/disable/
+  upgrade/health_check/load_from_directory; disable en cascada de
+  dependientes; desregistrar con dependientes prohibido).
+- **Reasoning** (`reasoning/`): `engine.ts` (base abstracta +
+  Decomposition/Plan/Prioritization/ValidationResult), `planner.ts`
+  (esqueleto canónico gather_context→analyze→synthesize→respond + orden
+  topológico + rotura de ciclos), `prompts.ts` (PromptManager con
+  plantillas `$var` estilo string.Template, builtins protegidos),
+  `default.ts` (LLM opcional con fallback determinista; parseo best-effort
+  de JSON con fences), `templates/*.txt` (3 plantillas genéricas verbatim).
+- **Decisiones** (`memory/`): `decisions.ts` (DecisionRecord estructurado,
+  round-trip con MemoryRecord conservando id, marcador metadata
+  `memory_type=decision`, jamás nace FACT), `decision_store.ts`
+  (DecisionMemory adaptador fino sobre MemoryStore con aislamiento T9 —
+  cross-org read => null), `consolidation.ts` (ConsolidationPolicy: promueve
+  episodic→semantic por confianza; `can_promote_to_fact` compuerta dura
+  siempre falsa; FACT se gobierna vía evidencia).
+- **Learning** (`learning/`): `types.ts` (LearningProposal prefijo `learn_`,
+  4 señales, 6 estados), `store.ts` (InMemory + SQLite node:sqlite con
+  update parcial inmutable en proposal_id/created_at), `manager.ts`
+  (LearningManager HITL: propose normaliza a PROPOSED limpio; apply() sólo
+  marca, jamás auto-modifica; LearningError en transiciones inválidas),
+  `proposal.ts` (ProposalGenerator sensor: feedback >= 3 mismo tipo+target,
+  outcome negativo por keywords, feedback negativo/mismatch, trazas con
+  error; NUNCA persiste).
+- **Feedback** (`feedback/`): `types.ts` (FeedbackRecord prefijo `fb_`, 6
+  tipos agnósticos: polaridad y origen ortogonales), `store.ts` (InMemory +
+  SQLite node:sqlite), `manager.ts` (auto-correlación via AsyncLocalStorage,
+  provenance best-effort, link_to_decision, summary con los 6 tipos).
+
+Verificación fase 2.3: **67 tests nuevos** (19 plugins + 16 reasoning +
+12 decisiones/consolidación + 20 learning/feedback) — suite total **351
+verdes** (29 archivos); ADN crecido a **123 entradas** (DNA-099..DNA-123)
+verificadas **123/123**; contaminación clean (127 archivos); clean-room
+7/7. Adaptaciones honestas documentadas en código (memory_type en metadata,
+warnings de traza sin equivalente Node, store Node más estricto en lectura
+cross-org).
 
 ## 🔮 Fase 3 — Integración y ecosistema
+
+La fase 2 quedó COMPLETA (2.1 bridge + 2.2 durable + 2.3 extensibilidad/
+razonamiento/aprendizaje). Siguiente tramo según el original Python:
 
 - MCP (server/client/registry/validator) — Model Context Protocol.
 - A2A 1.0 (card/wire/transport/client/security perimeter cerrado).
